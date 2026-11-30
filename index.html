@@ -46,6 +46,7 @@
   --s2: #0284C7;
   --s3: #D6336C;
   --s4: #C27803;
+  --s5: #7C3AED;
   --shadow-sm: 0 1px 2px rgba(7, 29, 46, .05);
   --shadow-md: 0 10px 28px -12px rgba(7, 29, 46, .18), 0 2px 6px -2px rgba(7, 29, 46, .06);
   --shadow-lg: 0 24px 60px -16px rgba(7, 29, 46, .28), 0 4px 14px -4px rgba(7, 29, 46, .08);
@@ -89,6 +90,7 @@
   --s2: #22B8E6;
   --s3: #F06595;
   --s4: #F5B142;
+  --s5: #A78BFA;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
   --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, .55);
   --shadow-lg: 0 28px 64px -12px rgba(0, 0, 0, .7);
@@ -124,6 +126,7 @@
   --s2: #22B8E6;
   --s3: #F06595;
   --s4: #F5B142;
+  --s5: #A78BFA;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
   --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, .55);
   --shadow-lg: 0 28px 64px -12px rgba(0, 0, 0, .7);
@@ -1345,7 +1348,7 @@ footer .eyebrow { margin-bottom: 8px; }
       </button>
     </div>
     <div class="kbd-list">
-      <div class="kbd-row"><span>Switch to Overview / Accounts</span><span><kbd>1</kbd> – <kbd>5</kbd></span></div>
+      <div class="kbd-row"><span>Switch to Overview / Accounts</span><span><kbd>1</kbd> – <kbd>6</kbd></span></div>
       <div class="kbd-row"><span>Open Change Balances</span><span><kbd>B</kbd></span></div>
       <div class="kbd-row"><span>Toggle Light / Dark theme</span><span><kbd>T</kbd></span></div>
       <div class="kbd-row"><span>Focus Trade Ledger filter</span><span><kbd>/</kbd></span></div>
@@ -1362,7 +1365,7 @@ footer .eyebrow { margin-bottom: 8px; }
 /* ------------------------------------------------------------------ small helpers */
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SERIES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+const SERIES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private window: the session just does not persist */ } } };
 
 const fmtCache = new Map();
