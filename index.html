@@ -1744,7 +1744,9 @@ function start() { $('gate').hidden = true; $('app').hidden = false; tickConn();
 let basis = {};
 try { basis = JSON.parse(store.get('eadesk.basis') || '{}') || {}; } catch { basis = {}; }
 let basisAsked = store.get('eadesk.basisAsked') === '1';
-const chosenFor = (a) => { const b = basis[a.id]; return b && b.ccy === a.currency && typeof b.amount === 'number' ? b.amount : null; };
+/* Every account is measured on this base unless a different figure has been chosen for it on this device. */
+const DEFAULT_BASE = 2000;
+const chosenFor = (a) => { const b = basis[a.id]; return b && b.ccy === a.currency && typeof b.amount === 'number' ? b.amount : DEFAULT_BASE; };
 const chosenMap = () => Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, chosenFor(a)]));
 const bz = (a) => measure(a, chosenFor(a));
 
@@ -1830,16 +1832,17 @@ $('basis-form').addEventListener('submit', (ev) => {
     if (!a) continue;
     if (v == null) { err.textContent = 'Enter an amount above zero, such as 2000 or 2,000.50.'; bad = bad || inp; continue; }
     err.textContent = '';
-    if (Math.abs(v - a.start_balance) >= 0.005) next[a.id] = { amount: v, ccy: a.currency };
+    if (Math.abs(v - DEFAULT_BASE) >= 0.005) next[a.id] = { amount: v, ccy: a.currency };
   }
   if (bad) { bad.focus(); return; }
   basis = next; store.set('eadesk.basis', Object.keys(next).length ? JSON.stringify(next) : null);
   closeBasisModal(true);
   render();
-  toast(Object.keys(next).length ? 'Custom measurement balances applied' : 'Measuring on starting balances');
+  toast('Measurement balances applied');
 });
 $('basis-start').addEventListener('click', () => {
-  basis = {}; store.set('eadesk.basis', null);
+  basis = Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, { amount: a.start_balance, ccy: a.currency }]));
+  store.set('eadesk.basis', JSON.stringify(basis));
   closeBasisModal(true);
   render();
   toast('Reset to starting balances');
