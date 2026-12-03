@@ -1270,11 +1270,6 @@ footer .eyebrow { margin-bottom: 8px; }
           </button>
           <div class="popover" id="conn-pop" role="region" aria-label="Connection details" hidden></div>
         </div>
-        <button class="bar-btn" id="bar-basis-btn" type="button" data-basis-open title="Set measurement balances (B)">
-          <span class="b-dot" aria-hidden="true"></span>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.8" fill="var(--surface)"/><circle cx="10.5" cy="11.5" r="1.8" fill="var(--surface)"/></svg>
-          <span id="bar-basis-label"><span class="b-txt-long">Change </span>Balances</span>
-        </button>
         <button class="icon-btn kbd-btn" id="kbd-open" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
         <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark theme" title="Toggle light / dark (T)">
           <svg id="theme-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1306,35 +1301,6 @@ footer .eyebrow { margin-bottom: 8px; }
   </footer>
 </div>
 
-<!-- Measurement Balances Modal -->
-<div class="modal-backdrop" id="basis-modal" hidden>
-  <form class="modal" id="basis-form" role="dialog" aria-modal="true" aria-labelledby="basis-title" novalidate>
-    <div class="modal-head">
-      <div>
-        <div class="kicker">Measurement Base</div>
-        <h2 id="basis-title">Which balance should performance be measured on?</h2>
-      </div>
-      <button class="modal-close" type="button" id="basis-x" aria-label="Close without changing balances">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <p class="modal-desc">Profit and loss stay exactly as traded. Return and drawdown percentages are recalculated against the capital you enter below — for example, the deposit you plan to run. Your choice stays on this device only.</p>
-      <div class="basis-rows" id="basis-rows"></div>
-    </div>
-    <div class="modal-foot-wrap">
-      <div class="basis-summary" id="basis-summary" hidden></div>
-      <div class="modal-foot">
-        <button class="link" type="button" id="basis-start">Reset all to starting</button>
-        <div class="modal-foot-r">
-          <button class="btn-sec" type="button" id="basis-cancel">Cancel</button>
-          <button class="btn-pri" type="submit">Apply balances</button>
-        </div>
-      </div>
-    </div>
-  </form>
-</div>
-
 <!-- Keyboard Shortcuts Modal -->
 <div class="modal-backdrop" id="kbd-modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="kbd-title" style="max-width:440px">
@@ -1349,7 +1315,6 @@ footer .eyebrow { margin-bottom: 8px; }
     </div>
     <div class="kbd-list">
       <div class="kbd-row"><span>Switch to Overview / Accounts</span><span><kbd>1</kbd> – <kbd>6</kbd></span></div>
-      <div class="kbd-row"><span>Open Change Balances</span><span><kbd>B</kbd></span></div>
       <div class="kbd-row"><span>Toggle Light / Dark theme</span><span><kbd>T</kbd></span></div>
       <div class="kbd-row"><span>Focus Trade Ledger filter</span><span><kbd>/</kbd></span></div>
       <div class="kbd-row"><span>Export visible trades to CSV</span><span><kbd>E</kbd></span></div>
@@ -1740,116 +1705,14 @@ $('login').addEventListener('submit', async (ev) => {
 });
 function start() { $('gate').hidden = true; $('app').hidden = false; tickConn(); poll(); }
 
-/* ------------------------------------------------------------------ measurement balances modal */
-let basis = {};
-try { basis = JSON.parse(store.get('eadesk.basis2') || '{}') || {}; } catch { basis = {}; }
-let basisAsked = store.get('eadesk.basisAsked') === '1';
-/* Every account is measured on this base unless a different figure has been chosen for it on this device. */
-const DEFAULT_BASE = 2000;
-const chosenFor = (a) => { const b = basis[a.id]; return b && b.ccy === a.currency && typeof b.amount === 'number' ? b.amount : DEFAULT_BASE; };
-const chosenMap = () => Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, chosenFor(a)]));
-const bz = (a) => measure(a, chosenFor(a));
+/* ------------------------------------------------------------------ fixed measurement balance */
+/* Every account is always measured on a fixed 2,000 balance (in its own currency). */
+const FIXED_BASE = 2000;
+const chosenFor = () => FIXED_BASE;
+const chosenMap = () => Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, FIXED_BASE]));
+const bz = (a) => measure(a, FIXED_BASE);
 
 let modalReturnFocus = null;
-function updateBasisPreviews() {
-  if (!snap) return;
-  const draft = {};
-  for (const inp of $('basis-rows').querySelectorAll('input')) {
-    const a = snap.accounts.find((x) => x.id === inp.dataset.acct);
-    if (!a) continue;
-    const v = parseAmount(inp.value), pv = $(`pv-${a.id}`), err = $(`e-${a.id}`);
-    if (v == null) {
-      if (pv) pv.innerHTML = '<span>Enter a positive amount</span>';
-      continue;
-    }
-    if (err) err.textContent = '';
-    draft[a.id] = v;
-    const m0 = measure(a, null), m1 = measure(a, v);
-    const retChanged = m1.custom;
-    if (pv) {
-      pv.innerHTML = `<span>Return: ${retChanged ? `${pct(m0.returnPct)} → <b class="${tone(m1.returnPct)}">${pct(m1.returnPct)}</b>` : `<b class="${tone(m0.returnPct)}">${pct(m0.returnPct)}</b> (as started)`}</span>`
-        + `<span>Restated equity: <b>${money(m1.bal(a.equity), a.currency)}</b></span>`;
-    }
-  }
-  const ok = snap.accounts.filter((a) => !a.error && a.rep);
-  const tm = measureTotal(ok, draft, snap.report);
-  const sum = $('basis-summary');
-  if (ok.length && sum) {
-    sum.hidden = false;
-    sum.innerHTML = `<span>Combined portfolio base: <b>${money(tm.base, snap.report.currency)}</b></span>`
-      + `<span>Restated return: <b class="${tone(tm.returnPct)}">${pct(tm.returnPct)}</b></span>`;
-  }
-}
-
-function openBasis() {
-  if (!snap) return;
-  modalReturnFocus = document.activeElement;
-  $('basis-rows').innerHTML = snap.accounts.filter((a) => !a.error).map((a) => {
-    const i = snap.accounts.indexOf(a), sym = money(0, a.currency).replace(/[\d.,\s]/g, '');
-    const presets = a.currency === 'USD' ? [2000, 5000, 10000] : [1000, 2000, 5000];
-    return `<div class="basis-card">
-      <div class="basis-card-top">
-        <label for="b-${esc(a.id)}"><span class="who" style="--c:${SERIES[i % SERIES.length]}"><i></i>${esc(a.title)}</span></label>
-        <small>Started at ${money(a.start_balance, a.currency)}${a.currency !== snap.report.currency ? ` · ${esc(a.currency)} account` : ''}</small>
-      </div>
-      <div class="basis-input-row">
-        <div class="amt"><span>${esc(sym)}</span><input id="b-${esc(a.id)}" data-acct="${esc(a.id)}" inputmode="decimal" autocomplete="off" value="${bz(a).base.toFixed(2)}" aria-describedby="e-${esc(a.id)}"></div>
-        <div class="presets">
-          <button class="preset-btn" type="button" data-fill="${esc(a.id)}" data-val="${a.start_balance.toFixed(2)}">Start</button>
-          ${presets.map((p) => `<button class="preset-btn" type="button" data-fill="${esc(a.id)}" data-val="${p.toFixed(2)}">${esc(sym)}${(p / 1000)}k</button>`).join('')}
-        </div>
-      </div>
-      <div class="basis-preview" id="pv-${esc(a.id)}"></div>
-      <div class="err" id="e-${esc(a.id)}" role="alert" style="margin:0;min-height:0"></div>
-    </div>`;
-  }).join('');
-  $('basis-modal').hidden = false;
-  document.body.style.overflow = 'hidden';
-  updateBasisPreviews();
-  const first = $('basis-rows').querySelector('input');
-  if (first) { first.focus(); first.select(); }
-}
-
-function closeBasisModal(markAsked = false) {
-  $('basis-modal').hidden = true;
-  document.body.style.overflow = '';
-  if (markAsked) { basisAsked = true; store.set('eadesk.basisAsked', '1'); }
-  if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') modalReturnFocus.focus();
-}
-
-$('basis-rows').addEventListener('input', updateBasisPreviews);
-$('basis-rows').addEventListener('click', (ev) => {
-  const btn = ev.target.closest('[data-fill]');
-  if (!btn) return;
-  const inp = $(`b-${btn.dataset.fill}`);
-  if (inp) { inp.value = btn.dataset.val; updateBasisPreviews(); inp.focus(); }
-});
-$('basis-form').addEventListener('submit', (ev) => {
-  ev.preventDefault();
-  const next = {}; let bad = null;
-  for (const inp of $('basis-rows').querySelectorAll('input')) {
-    const a = snap.accounts.find((x) => x.id === inp.dataset.acct), v = parseAmount(inp.value), err = $(`e-${inp.dataset.acct}`);
-    if (!a) continue;
-    if (v == null) { err.textContent = 'Enter an amount above zero, such as 2000 or 2,000.50.'; bad = bad || inp; continue; }
-    err.textContent = '';
-    if (Math.abs(v - DEFAULT_BASE) >= 0.005) next[a.id] = { amount: v, ccy: a.currency };
-  }
-  if (bad) { bad.focus(); return; }
-  basis = next; store.set('eadesk.basis2', Object.keys(next).length ? JSON.stringify(next) : null);
-  closeBasisModal(true);
-  render();
-  toast('Measurement balances applied');
-});
-$('basis-start').addEventListener('click', () => {
-  basis = Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, { amount: a.start_balance, ccy: a.currency }]));
-  store.set('eadesk.basis2', JSON.stringify(basis));
-  closeBasisModal(true);
-  render();
-  toast('Reset to starting balances');
-});
-$('basis-cancel').addEventListener('click', () => closeBasisModal(false));
-$('basis-x').addEventListener('click', () => closeBasisModal(false));
-$('basis-modal').addEventListener('click', (ev) => { if (ev.target === $('basis-modal')) closeBasisModal(false); });
 
 /* shortcuts modal */
 function openKbd() { modalReturnFocus = document.activeElement; $('kbd-modal').hidden = false; document.body.style.overflow = 'hidden'; $('kbd-x').focus(); }
@@ -1857,11 +1720,6 @@ function closeKbd() { $('kbd-modal').hidden = true; document.body.style.overflow
 $('kbd-open').addEventListener('click', openKbd);
 $('kbd-x').addEventListener('click', closeKbd);
 $('kbd-modal').addEventListener('click', (ev) => { if (ev.target === $('kbd-modal')) closeKbd(); });
-
-document.addEventListener('click', (ev) => {
-  if (ev.target.closest('[data-basis-open]')) { openBasis(); return; }
-  if (ev.target.closest('[data-nudge-dismiss]')) { basisAsked = true; store.set('eadesk.basisAsked', '1'); const n = $('basis-nudge'); if (n) n.remove(); toast('Measuring on starting balances'); }
-});
 
 /* ------------------------------------------------------------------ theme */
 function isDark() {
@@ -1896,16 +1754,14 @@ addEventListener('resize', syncTabFade, { passive: true });
 /* global keyboard shortcuts */
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') {
-    if (!$('basis-modal').hidden) { closeBasisModal(false); return; }
     if (!$('kbd-modal').hidden) { closeKbd(); return; }
     if (!$('conn-pop').hidden) { $('conn-pop').hidden = true; $('conn').setAttribute('aria-expanded', 'false'); return; }
     return;
   }
   if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !$('basis-modal').hidden || !$('kbd-modal').hidden || !$('gate').hidden) return;
-  if (ev.key === 'b' || ev.key === 'B') { ev.preventDefault(); openBasis(); }
-  else if (ev.key === 't' || ev.key === 'T') { ev.preventDefault(); toggleTheme(); }
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !$('kbd-modal').hidden || !$('gate').hidden) return;
+  if (ev.key === 't' || ev.key === 'T') { ev.preventDefault(); toggleTheme(); }
   else if (ev.key === '?') { ev.preventDefault(); openKbd(); }
   else if (ev.key === '/') { const s = document.querySelector('[data-trade-search]'); if (s) { ev.preventDefault(); s.focus(); } }
   else if (ev.key === 'e' || ev.key === 'E') { if (ui.lastExportRows.length) { ev.preventDefault(); exportCsv(); } }
@@ -1963,9 +1819,6 @@ function renderBanner() {
 function render() {
   if (!snap) return;
   const r = route();
-  const anyCustom = snap.accounts.some((a) => !a.error && bz(a).custom);
-  $('bar-basis-btn').classList.toggle('custom', anyCustom);
-  $('bar-basis-label').innerHTML = anyCustom ? '<span class="b-txt-long">Custom </span>Base' : '<span class="b-txt-long">Change </span>Balances';
 
   put('since', `since ${esc(snap.cutoff_label)}`);
   const tabsHtml = `<a class="tab" href="#overview" ${r === 'overview' ? 'aria-current="page"' : ''}>Overview</a>` + snap.accounts.map((a, i) => {
@@ -1979,7 +1832,7 @@ function render() {
     if (active) active.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }
 
-  put('foot-a', `Reporting starts ${esc(snap.cutoff_label)} (00:00 broker time); nothing before it is shown or counted. Times are in your local time (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}). The terminals publish their figures every 10 seconds.${Object.entries(snap.report.rates).map(([c, r]) => ` The overview and its totals are in ${esc(snap.report.currency)}. ${esc(snap.accounts.filter((a) => a.currency === c).map((a) => a.title).join(', '))} is a ${esc(c)} account, converted at the broker's live rate (1 ${esc(snap.report.currency)} = ${Number(r).toFixed(4)} ${esc(c)}), so its ${esc(snap.report.currency)} figures move a little with the exchange rate; its own page stays in ${esc(c)} to match the terminal.`).join('')}${snap.report.unconverted.length ? ` No exchange rate could be read for ${esc(snap.accounts.filter((a) => snap.report.unconverted.includes(a.id)).map((a) => a.title).join(', '))}: it is shown in its own currency and left out of the total.` : ''}${anyCustom ? ` On this device, ${esc(snap.accounts.filter((a) => !a.error && bz(a).custom).map((a) => `${a.title} is measured on ${money(bz(a).base, a.currency)}`).join(', '))} instead of the starting balance: profit and loss are as traded, and balances, equity and percentages are restated as if the account had started on that figure. The broker’s own balance is on each account’s ledger-check tile.` : ''}`);
+  put('foot-a', `Reporting starts ${esc(snap.cutoff_label)} (00:00 broker time); nothing before it is shown or counted. Times are in your local time (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}). The terminals publish their figures every 10 seconds.${Object.entries(snap.report.rates).map(([c, r]) => ` The overview and its totals are in ${esc(snap.report.currency)}. ${esc(snap.accounts.filter((a) => a.currency === c).map((a) => a.title).join(', '))} is a ${esc(c)} account, converted at the broker's live rate (1 ${esc(snap.report.currency)} = ${Number(r).toFixed(4)} ${esc(c)}), so its ${esc(snap.report.currency)} figures move a little with the exchange rate; its own page stays in ${esc(c)} to match the terminal.`).join('')}${snap.report.unconverted.length ? ` No exchange rate could be read for ${esc(snap.accounts.filter((a) => snap.report.unconverted.includes(a.id)).map((a) => a.title).join(', '))}: it is shown in its own currency and left out of the total.` : ''} All figures and percentages are measured on a 2,000 base per account (in each account’s currency), with profit and loss as traded.`);
 
   if ($('view').dataset.route !== r) {
     $('view').dataset.route = r;
@@ -1988,8 +1841,6 @@ function render() {
     charts.clear();
     bindRouteControls(r);
   }
-  const nudge = $('basis-nudge');
-  if (nudge) nudge.hidden = basisAsked || anyCustom;
 
   if (r === 'overview') renderOverview();
   else renderAccount(snap.accounts.find((a) => a.id === r), snap.accounts.findIndex((a) => a.id === r));
@@ -2304,11 +2155,6 @@ function applyChartHoverHighlight() {
 }
 
 /* ---- overview shell & renderer */
-const nudgeHtml = () => `<div class="nudge" id="basis-nudge" hidden>
-  <div><b>Measuring on starting balances.</b> Planning to deposit a different amount? Restate returns against your own capital.</div>
-  <div class="nudge-acts"><button class="nudge-primary" type="button" data-basis-open>Set custom balances</button><button class="nudge-dismiss" type="button" data-nudge-dismiss>Keep starting</button></div>
-</div>`;
-
 const tradeCtrlHtml = (isOverview) => `<div class="ctrl-bar" id="trade-ctrl">
   <div class="ctrl-grp" id="trade-filters"></div>
   <div class="ctrl-grp">
@@ -2325,7 +2171,6 @@ const tradeCtrlHtml = (isOverview) => `<div class="ctrl-bar" id="trade-ctrl">
 </div>`;
 
 const overviewShell = () => `
-  ${nudgeHtml()}
   <div id="banner" hidden style="display:grid;gap:8px"></div>
   <section class="lede">
     <div class="kicker" id="kicker"></div>
@@ -2406,7 +2251,7 @@ function renderOverview() {
   put('strip', `<div class="cell total">
       <div class="cell-top">
         <div class="eyebrow">Total net profit · ${inTotal.length === snap.accounts.length ? `all ${inTotal.length} accounts` : `${inTotal.length} of ${snap.accounts.length} accounts`}</div>
-        <span class="base-tag${tm.custom ? ' is-custom' : ''}">${tm.custom ? 'Custom base' : 'Starting balances'} · <button type="button" data-basis-open>Edit</button></span>
+        <span class="base-tag">2,000 base per account</span>
       </div>
       <div class="v-row">
         <div class="v ${tone(T.net)}">${money(T.net, R, true)}</div>
@@ -2488,7 +2333,7 @@ function renderOverview() {
     : `${subj} level since ${cutoff}`);
   const dd = ok.map((a) => ({ a, p: bz(a).eqDdPct })).filter((x) => x.p > 0).sort((x, y) => y.p - x.p)[0];
   put('takeaways', !n ? '' : [
-    `<b>Result.</b> Net profit is ${M(T.net, R, true)} on ${M(tm.base, R)} of ${tm.custom ? 'chosen' : 'starting'} capital (${P(tm.returnPct)}). ${n < 2 ? '' : ahead === n ? `${n === 2 ? 'Both' : `All ${word(n)}`} accounts are ahead.` : ahead === 0 ? `None of the ${word(n)} accounts is ahead.` : `${cap(word(ahead))} of the ${word(n)} accounts ${ahead === 1 ? 'is' : 'are'} ahead.`}`,
+    `<b>Result.</b> Net profit is ${M(T.net, R, true)} on ${M(tm.base, R)} of capital (${P(tm.returnPct)}). ${n < 2 ? '' : ahead === n ? `${n === 2 ? 'Both' : `All ${word(n)}`} accounts are ahead.` : ahead === 0 ? `None of the ${word(n)} accounts is ahead.` : `${cap(word(ahead))} of the ${word(n)} accounts ${ahead === 1 ? 'is' : 'are'} ahead.`}`,
     !trades ? '<b>Where it comes from.</b> Nothing has closed yet, so there is no result to attribute.'
       : n < 2 ? `<b>Where it comes from.</b> ${esc(top.a.title)} is the only account reporting.`
       : gains > 0 ? `<b>Where it comes from.</b> ${esc(top.a.title)} contributes ${M(top.net, R, true)}${share == null ? '' : `, ${share}% of the gains`}; ${esc(bottom.a.title)} ${bottom.net < 0 ? `is behind by ${M(-bottom.net, R)}` : `adds the least at ${M(bottom.net, R, true)}`}.`
@@ -2524,7 +2369,7 @@ function renderOverview() {
         </div>
       </div>
       <div class="mets">
-        <div class="met"><div class="l">Net profit</div><div class="v ${tone(s.net)}">${money(v.net, vc, true)}</div><div class="s ${tone(b.returnPct)}">${pct(b.returnPct)}</div>${b.custom ? `<div class="s">on ${money(b.base, a.currency)}</div>` : ''}${conv ? `<div class="s">${money(s.net, a.currency, true)}</div>` : ''}</div>
+        <div class="met"><div class="l">Net profit</div><div class="v ${tone(s.net)}">${money(v.net, vc, true)}</div><div class="s ${tone(b.returnPct)}">${pct(b.returnPct)}</div>${conv ? `<div class="s">${money(s.net, a.currency, true)}</div>` : ''}</div>
         <div class="met"><div class="l">Balance</div><div class="v">${money(v.balance, vc)}</div><div class="s ${tone(a.floating)}">${a.floating ? `${money(v.floating, vc, true)} open` : 'flat'}</div>${conv ? `<div class="s">${money(b.bal(a.balance), a.currency)}</div>` : ''}</div>
         <div class="met"><div class="l">Win rate</div><div class="v">${s.win_rate == null ? '—' : pct(s.win_rate, false, 0)}</div><div class="s">${s.wins}W · ${s.losses}L</div></div>
         <div class="met"><div class="l">Max DD / PF</div><div class="v ${a.equity_dd ? 'loss' : ''}">${a.equity_dd && b.eqDdPct != null ? pct(-b.eqDdPct) : '0.00%'}</div><div class="s">PF ${ratio(s.profit_factor)}</div></div>
@@ -2538,9 +2383,9 @@ function renderOverview() {
 
   /* equity return comparison chart */
   const byRet = ok.map((a) => ({ a, r: bz(a).equityPct(a.equity) })).sort((x, y) => y.r - x.r);
-  put('idx-t', !byRet.length ? 'Return since the start' : byRet.length === 1 ? `${esc(byRet[0].a.title)} equity stands ${P(byRet[0].r)} against its starting balance`
+  put('idx-t', !byRet.length ? 'Return since the start' : byRet.length === 1 ? `${esc(byRet[0].a.title)} equity stands ${P(byRet[0].r)} on a 2,000 balance`
     : `${esc(byRet[0].a.title)} leads on return at ${P(byRet[0].r)}; ${esc(byRet[byRet.length - 1].a.title)} is last at ${P(byRet[byRet.length - 1].r)}`);
-  put('idx-sub', `Equity return since the start, as a percentage of ${tm.custom ? 'the balance chosen for each account (its starting balance where none was chosen)' : 'each account’s own starting balance'}`);
+  put('idx-sub', 'Equity return since the start, measured on a 2,000 balance for each account');
   const allTimes = ok.flatMap((a) => a.curve.length ? [a.curve[0][0], a.curve[a.curve.length - 1][0]] : []);
   renderRangeCtrl('idx-range', allTimes.length >= 2 ? Math.max(...allTimes) - Math.min(...allTimes) : 0);
 
@@ -2618,7 +2463,6 @@ function renderOverview() {
 
 /* ---- account view shell & renderer */
 const accountShell = () => `
-  ${nudgeHtml()}
   <div id="banner" hidden style="display:grid;gap:8px"></div>
   <section class="hero" id="hero"></section>
   <nav class="jump-rail" id="ac-jumps" aria-label="Jump to section" style="margin-top:-18px"></nav>
@@ -2661,13 +2505,12 @@ function renderAccount(a, i) {
         ${base.returnPct != null ? `<span class="delta-pill ${tone(base.returnPct)}">${pct(base.returnPct)}</span>` : ''}
       </div>
       <div class="big-s">
-        <span>on <b>${m(base.base)}</b> ${base.custom ? `(your figure; started at ${m(a.start_balance)})` : 'at the start'}</span>
+        <span>Base <b>${m(base.base)}</b></span>
         <span>Balance <b class="num">${m(base.bal(a.balance))}</b></span>
         <span>Equity <b class="num">${m(base.bal(a.equity))}</b></span>
         ${a.floating ? `<span>Open <b class="num ${tone(a.floating)}">${m(a.floating, true)}</b></span>` : ''}
       </div>
       ${a.rep && a.rep.converted ? `<div class="big-s"><span>In ${esc(snap.report.currency)} <b class="num ${tone(a.rep.net)}">${money(a.rep.net, snap.report.currency, true)}</b> net</span><span>balance <b class="num">${money(a.rep.balance + shiftInReport(a, base, snap.report), snap.report.currency)}</b></span><span class="dim">1 ${esc(snap.report.currency)} = ${Number(snap.report.rates[ccy]).toFixed(4)} ${esc(ccy)}</span></div>` : ''}
-      <div class="base-line"><span class="base-tag${base.custom ? ' is-custom' : ''}">${base.custom ? `Measured on ${m(base.base)}` : 'Measured on starting balance'} · <button type="button" data-basis-open>Change balance</button></span></div>
       <div class="now">
         <a class="now-item" href="#days-sec" data-jump="days-sec"><div class="l">Today</div><div class="v ${tone(today.net)}">${m(today.net, true)}</div><div class="s">${today.trades} trade${today.trades === 1 ? '' : 's'} closed</div></a>
         ${a.open.length || a.status.pending ? `<a class="now-item" href="#book-sec" data-jump="book-sec"><div class="l">In the market ↓</div><div class="v">${a.open.length} open</div><div class="s">${a.status.pending} resting order${a.status.pending === 1 ? '' : 's'}</div></a>` : `<div><div class="l">In the market</div><div class="v">0 open</div><div class="s">0 resting orders</div></div>`}
@@ -2701,7 +2544,7 @@ function renderAccount(a, i) {
   ].filter(Boolean).join(''));
 
   /* KPIs: 4 featured + 12 ledger grid */
-  put('perf-note', `Closed-trade statistics since ${esc(snap.cutoff_label)}, in ${esc(ccy)}${base.custom ? `, with percentages measured on ${m(base.base)}` : ''}${s.trades && s.trades < 30 ? '. With so few trades the ratios will swing; read them as provisional' : ''}`);
+  put('perf-note', `Closed-trade statistics since ${esc(snap.cutoff_label)}, in ${esc(ccy)}, measured on ${m(base.base)}${s.trades && s.trades < 30 ? '. With so few trades the ratios will swing; read them as provisional' : ''}`);
   put('perf-t', !s.trades ? 'No trade has closed yet, so there is nothing to measure'
     : s.trades < 30 ? `${s.trades === 1 ? `The one closed trade ${s.wins ? 'won' : 'did not win'}` : s.wins === s.trades ? `${s.trades === 2 ? 'Both' : `All ${word(s.trades)}`} closed trades won` : `${cap(word(s.wins))} of ${word(s.trades)} closed trades won`}; too few to rely on the ratios`
     : `Win rate is ${P(s.win_rate, false, 0)} over ${s.trades} trades${s.profit_factor == null ? '' : `, with a profit factor of ${ratio(s.profit_factor)}`}`);
@@ -2728,11 +2571,11 @@ function renderAccount(a, i) {
     k('Long side', m(s.long.net, true), `${s.long.wins} of ${s.long.n} won`, tone(s.long.net)),
     k('Short side', m(s.short.net, true), `${s.short.wins} of ${s.short.n} won`, tone(s.short.net)),
     k('Costs', m(s.commission + s.swap + s.fee, true), `commission ${m(s.commission)} · swap ${m(s.swap)}`),
-    k('Ledger check', `<span class="check-badge${a.reconciled ? '' : ' bad'}">${a.reconciled ? '✓ Matches' : '⚠ Differs'}</span>`, a.reconciled ? (base.custom ? `broker balance ${m(a.balance)}` : 'start + net = broker balance') : 'see the note at the top'),
+    k('Ledger check', `<span class="check-badge${a.reconciled ? '' : ' bad'}">${a.reconciled ? '✓ Matches' : '⚠ Differs'}</span>`, a.reconciled ? 'base + net = balance' : 'see the note at the top'),
   ].join(''));
 
   /* equity & balance chart */
-  put('eq-sub', `Equity and balance in the account’s currency${base.custom ? `, restated from your ${m(base.base)} base` : ''}, sampled every minute; balance moves only when a trade closes`);
+  put('eq-sub', `Equity and balance in the account’s currency on a ${m(base.base)} base, sampled every minute; balance moves only when a trade closes`);
   put('eq-t', `Equity is ${M(base.bal(a.equity), ccy)}${a.equity_dd ? `; the deepest drawdown so far is ${base.eqDdPct == null ? M(a.equity_dd, ccy) : P(base.eqDdPct, false)}` : ' and has not drawn down'}`);
   put('eq-legend', `<span class="leg-static" style="--c:${c}"><i></i>Equity <b class="num">${m(base.bal(a.equity))}</b></span><span class="leg-static" style="--c:var(--fg-3)"><i class="dash"></i>Balance <b class="num">${m(base.bal(a.balance))}</b></span>`);
   renderRangeCtrl('eq-range', a.curve.length >= 2 ? a.curve[a.curve.length - 1][0] - a.curve[0][0] : 0);
