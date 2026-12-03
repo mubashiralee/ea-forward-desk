@@ -1742,7 +1742,7 @@ function start() { $('gate').hidden = true; $('app').hidden = false; tickConn();
 
 /* ------------------------------------------------------------------ measurement balances modal */
 let basis = {};
-try { basis = JSON.parse(store.get('eadesk.basis') || '{}') || {}; } catch { basis = {}; }
+try { basis = JSON.parse(store.get('eadesk.basis2') || '{}') || {}; } catch { basis = {}; }
 let basisAsked = store.get('eadesk.basisAsked') === '1';
 /* Every account is measured on this base unless a different figure has been chosen for it on this device. */
 const DEFAULT_BASE = 2000;
@@ -1835,14 +1835,14 @@ $('basis-form').addEventListener('submit', (ev) => {
     if (Math.abs(v - DEFAULT_BASE) >= 0.005) next[a.id] = { amount: v, ccy: a.currency };
   }
   if (bad) { bad.focus(); return; }
-  basis = next; store.set('eadesk.basis', Object.keys(next).length ? JSON.stringify(next) : null);
+  basis = next; store.set('eadesk.basis2', Object.keys(next).length ? JSON.stringify(next) : null);
   closeBasisModal(true);
   render();
   toast('Measurement balances applied');
 });
 $('basis-start').addEventListener('click', () => {
   basis = Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, { amount: a.start_balance, ccy: a.currency }]));
-  store.set('eadesk.basis', JSON.stringify(basis));
+  store.set('eadesk.basis2', JSON.stringify(basis));
   closeBasisModal(true);
   render();
   toast('Reset to starting balances');
