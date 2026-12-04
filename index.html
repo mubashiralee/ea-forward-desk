@@ -6,12 +6,12 @@
 <meta name="description" content="EA Forward Desk — live institutional monitoring for demo MT5 algorithmic trading accounts, open position plans, equity performance, and closed trade ledgers.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#071D2E">
+<meta name="theme-color" content="#0B0C0E">
 <title>EA Forward Desk</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071D2E'/%3E%3Cpath d='M6 21l6-6 4 4 10-10' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0C0E'/%3E%3Cpath d='M6 21l6-6 4 4 10-10' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
 /* ==========================================================================
    EA Forward Desk — Institutional Editorial Financial Interface
@@ -21,25 +21,25 @@
   color-scheme: light;
   --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --raised: #F4F6F9;
-  --raised-2: #EBF0F6;
-  --line: #E2E7EE;
-  --line-2: #C0CAD6;
-  --rule: #071D2E;
-  --fg: #071D2E;
-  --fg-2: #36495B;
-  --fg-3: #596C7E;
-  --accent: #1D4ED8;
+  --raised: #F6F7F8;
+  --raised-2: #EEF0F2;
+  --line: #E7E9EC;
+  --line-2: #D3D7DC;
+  --rule: #0E1116;
+  --fg: #0E1116;
+  --fg-2: #434A54;
+  --fg-3: #69707B;
+  --accent: #2457E6;
   --accent-ink: #FFFFFF;
-  --accent-soft: rgba(29, 78, 216, .08);
-  --accent-border: rgba(29, 78, 216, .24);
-  --gain: #08734B;
-  --loss: #BF2636;
+  --accent-soft: rgba(36, 87, 230, .08);
+  --accent-border: rgba(36, 87, 230, .24);
+  --gain: #0A7A4F;
+  --loss: #C8283A;
   --warn: #8F5B00;
-  --gain-bg: rgba(8, 115, 75, .09);
-  --gain-border: rgba(8, 115, 75, .24);
-  --loss-bg: rgba(191, 38, 54, .08);
-  --loss-border: rgba(191, 38, 54, .24);
+  --gain-bg: rgba(10, 122, 79, .09);
+  --gain-border: rgba(10, 122, 79, .24);
+  --loss-bg: rgba(200, 40, 58, .08);
+  --loss-border: rgba(200, 40, 58, .24);
   --warn-bg: #FFF8E6;
   --warn-border: rgba(143, 91, 0, .28);
   --s1: #1D4ED8;
@@ -47,38 +47,38 @@
   --s3: #D6336C;
   --s4: #C27803;
   --s5: #7C3AED;
-  --shadow-sm: 0 1px 2px rgba(7, 29, 46, .05);
-  --shadow-md: 0 10px 28px -12px rgba(7, 29, 46, .18), 0 2px 6px -2px rgba(7, 29, 46, .06);
-  --shadow-lg: 0 24px 60px -16px rgba(7, 29, 46, .28), 0 4px 14px -4px rgba(7, 29, 46, .08);
-  --backdrop: rgba(7, 29, 46, .46);
-  --display: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
-  --text: "Public Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: var(--text);
+  --shadow-sm: 0 1px 2px rgba(14, 17, 22, .05);
+  --shadow-md: 0 10px 28px -12px rgba(14, 17, 22, .18), 0 2px 6px -2px rgba(14, 17, 22, .06);
+  --shadow-lg: 0 24px 60px -16px rgba(14, 17, 22, .28), 0 4px 14px -4px rgba(14, 17, 22, .08);
+  --backdrop: rgba(14, 17, 22, .46);
+  --display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --r-xs: 4px;
   --r-sm: 6px;
   --r-md: 10px;
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
 }
 
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   color-scheme: dark;
-  --bg: #061826;
-  --surface: #0A2133;
-  --raised: #0D283D;
-  --raised-2: #14354E;
-  --line: #1B3B52;
-  --line-2: #315672;
-  --rule: #DCE7F2;
-  --fg: #F1F6FA;
-  --fg-2: #B6C8D8;
-  --fg-3: #839CB0;
-  --accent: #60B5FF;
-  --accent-ink: #061826;
-  --accent-soft: rgba(96, 181, 255, .13);
-  --accent-border: rgba(96, 181, 255, .32);
-  --gain: #38D399;
-  --loss: #FF7585;
+  --bg: #0B0C0E;
+  --surface: #111316;
+  --raised: #15181C;
+  --raised-2: #1C2025;
+  --line: #22262C;
+  --line-2: #343A42;
+  --rule: #ECEEF1;
+  --fg: #ECEEF1;
+  --fg-2: #A8AEB7;
+  --fg-3: #7E8590;
+  --accent: #6DA3FF;
+  --accent-ink: #0B0C0E;
+  --accent-soft: rgba(109, 163, 255, .12);
+  --accent-border: rgba(109, 163, 255, .3);
+  --gain: #3FD08F;
+  --loss: #FF6F7D;
   --warn: #F4B942;
   --gain-bg: rgba(56, 211, 153, .13);
   --gain-border: rgba(56, 211, 153, .3);
@@ -94,27 +94,27 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
   --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, .55);
   --shadow-lg: 0 28px 64px -12px rgba(0, 0, 0, .7);
-  --backdrop: rgba(2, 11, 18, .72);
+  --backdrop: rgba(0, 0, 0, .66);
 } }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #061826;
-  --surface: #0A2133;
-  --raised: #0D283D;
-  --raised-2: #14354E;
-  --line: #1B3B52;
-  --line-2: #315672;
-  --rule: #DCE7F2;
-  --fg: #F1F6FA;
-  --fg-2: #B6C8D8;
-  --fg-3: #839CB0;
-  --accent: #60B5FF;
-  --accent-ink: #061826;
-  --accent-soft: rgba(96, 181, 255, .13);
-  --accent-border: rgba(96, 181, 255, .32);
-  --gain: #38D399;
-  --loss: #FF7585;
+  --bg: #0B0C0E;
+  --surface: #111316;
+  --raised: #15181C;
+  --raised-2: #1C2025;
+  --line: #22262C;
+  --line-2: #343A42;
+  --rule: #ECEEF1;
+  --fg: #ECEEF1;
+  --fg-2: #A8AEB7;
+  --fg-3: #7E8590;
+  --accent: #6DA3FF;
+  --accent-ink: #0B0C0E;
+  --accent-soft: rgba(109, 163, 255, .12);
+  --accent-border: rgba(109, 163, 255, .3);
+  --gain: #3FD08F;
+  --loss: #FF6F7D;
   --warn: #F4B942;
   --gain-bg: rgba(56, 211, 153, .13);
   --gain-border: rgba(56, 211, 153, .3);
@@ -130,7 +130,7 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
   --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, .55);
   --shadow-lg: 0 28px 64px -12px rgba(0, 0, 0, .7);
-  --backdrop: rgba(2, 11, 18, .72);
+  --backdrop: rgba(0, 0, 0, .66);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -139,7 +139,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 15px/1.55 var(--text);
+  font: 14px/1.55 var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 180ms ease, color 180ms ease;
@@ -1155,6 +1155,167 @@ footer .eyebrow { margin-bottom: 8px; }
 }
 .toast.on { opacity: 1; transform: translateY(0); }
 
+/* ==========================================================================
+   Revamp 2026-12-04: scoreboard first. Numbers lead; one line of context each.
+   The rules below sit after the older ones on purpose and win on equal specificity.
+   ========================================================================== */
+.bar { border-top: 0; }
+.brand { font: 600 15px/1 var(--text); letter-spacing: -.01em; }
+.brand-mark { border-radius: 6px; }
+.tab { font-size: 13px; }
+.tab[aria-current="page"]::after { height: 2px; background: var(--fg); }
+main { padding-block: 28px 56px; gap: 40px; }
+
+/* every section: a plain title, a short count beside it, controls on the right */
+.ex { border-top: 0; padding-top: 0; }
+.ex-no { display: none; }
+.h h2, .os-head h2 { margin: 0; font: 600 15px/1.3 var(--text); letter-spacing: -.005em; max-width: none; }
+.h p { margin-top: 3px; font-size: 12.5px; }
+.src { font-size: 11.5px; margin-top: 12px; }
+.os { scroll-margin-top: 112px; }
+.os-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 14px; }
+th { font-weight: 500; font-size: 11.5px; letter-spacing: 0; text-transform: none; padding-bottom: 8px; border-bottom: 1px solid var(--line-2); }
+td { padding-block: 10px; }
+.exit-tag { height: 20px; font-size: 11.5px; }
+.pos-fl { display: table; margin: 0 -4px 2px auto; }
+.pos-sh, .pos-held { display: inline; }
+.pos-sh:not(:empty)::after { content: " · "; }
+.pos-res { line-height: 1.3; }
+.pos-chev { display: flex; justify-content: flex-end; margin-top: 2px; }
+.os-meta { font-size: 12.5px; color: var(--fg-3); font-variant-numeric: tabular-nums lining-nums; }
+.os-meta b { font-weight: 600; color: var(--fg-2); }
+.os-meta b.gain { color: var(--gain); }
+.os-meta b.loss { color: var(--loss); }
+.os-head .os-act { margin-left: auto; }
+
+/* the result in one line, then four supporting figures */
+.sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 40px; }
+.sum-k { font-size: 12.5px; color: var(--fg-3); }
+.sum-v { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+.sum-v .big {
+  font: 600 clamp(34px, 4.4vw, 48px)/1 var(--text); letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums lining-nums; white-space: nowrap;
+}
+.sum-sub { margin-top: 8px; font-size: 12.5px; color: var(--fg-3); font-variant-numeric: tabular-nums lining-nums; }
+.sum-sub b { color: var(--fg-2); font-weight: 600; }
+.sum-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 0; margin: 0; }
+.sum-stats > * {
+  display: block; min-width: 0; padding: 2px 22px; border-left: 1px solid var(--line);
+  color: inherit; text-decoration: none;
+}
+.sum-stats dt { font-size: 12px; color: var(--fg-3); white-space: nowrap; }
+.sum-stats dd { margin: 4px 0 0; font: 600 18px/1.2 var(--text); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; letter-spacing: -.01em; }
+.sum-stats dd.s { margin-top: 3px; font: 400 12px/1.3 var(--text); color: var(--fg-3); }
+a.sum-link dd:not(.s) { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; transition: text-decoration-color 140ms ease; }
+@media (hover: hover) and (pointer: fine) { a.sum-link:hover dd:not(.s) { text-decoration-color: currentColor; } }
+
+/* scoreboard: one row per account, best return first */
+.brd { list-style: none; margin: 0; padding: 0; }
+.brd-row, .brd-hd {
+  display: grid; align-items: center; gap: 0 18px;
+  grid-template-columns: minmax(200px, 2.2fr) repeat(2, minmax(84px, 1fr)) repeat(3, minmax(70px, .8fr)) minmax(48px, .55fr) 112px;
+}
+.brd-hd { padding: 0 12px 8px; font-size: 11.5px; color: var(--fg-3); }
+.brd-hd > :not(:first-child), .brd-row > .r { text-align: right; }
+.brd-row {
+  position: relative; padding: 13px 12px; border-top: 1px solid var(--line);
+  color: inherit; text-decoration: none; border-radius: var(--r-xs);
+  transition: background-color 120ms ease;
+}
+.brd li:first-child .brd-row { border-top-color: var(--line-2); }
+@media (hover: hover) and (pointer: fine) {
+  .brd-row:hover { background: var(--raised); }
+  .brd-row:hover .brd-name b { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+}
+.brd-row:active { background: var(--raised-2); }
+.brd-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brd-name i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); flex: none; }
+.brd-name b { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brd-name small { font-size: 11.5px; color: var(--fg-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brd-name .st { width: 6px; height: 6px; border-radius: 50%; background: var(--gain); flex: none; margin-left: 2px; }
+.brd-name .st.bad { background: var(--loss); }
+.brd-ea { margin: 3px 0 0 16px; font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brd-ea.bad { color: var(--loss); }
+.brd-v { font: 500 14px/1.3 var(--text); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.brd-v.lead { font-size: 15px; font-weight: 600; }
+.brd-s { margin-top: 2px; font-size: 11.5px; color: var(--fg-3); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.brd-bar { display: block; height: 3px; margin: 5px 0 0 auto; border-radius: 2px; background: var(--c); opacity: .75; }
+.brd-spark svg { display: block; width: 112px; height: 32px; }
+.brd-err { grid-column: 2 / -1; color: var(--loss); font-size: 13px; }
+
+/* change log on the overview: three rows, two lines each, until asked for more */
+.log.clamp .log-what p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.log-row { padding-block: 12px; }
+.more-btn {
+  display: inline-flex; align-items: center; height: 30px; margin-top: 12px; padding: 0 12px;
+  border: 1px solid var(--line-2); border-radius: var(--r-xs); background: var(--surface);
+  color: var(--fg-2); font-size: 12.5px; font-weight: 500; cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms var(--ease-out);
+}
+.more-btn:hover { background: var(--raised); color: var(--fg); }
+.more-btn:active, .show-more:active, .f-pill:active, .seg-ctrl button:active, .leg-btn:active, .export-btn:active { transform: scale(.97); }
+.f-pill, .seg-ctrl button, .leg-btn, .export-btn { transition-property: border-color, background-color, color, box-shadow, opacity, transform; transition-duration: 130ms; }
+
+/* open positions: same plan line, less air */
+.pos-main { padding: 13px 12px 12px; gap: 0 28px; }
+.pos-sym { font: 600 16px/1.2 var(--text); letter-spacing: 0; }
+.pos-fl { font: 600 17px/1.2 var(--text); letter-spacing: -.01em; }
+.pos-side { margin-top: 4px; }
+.bk-name a { font-size: 14px; min-height: 30px; }
+.bk-sub { font-size: 14px; }
+.bk-list { border-top: 1px solid var(--line-2); }
+.bk-grp + .bk-grp { margin-top: 18px; }
+.bk-total { margin-top: 14px; padding: 10px 12px; border-top: 1px solid var(--line-2); border-bottom: 0; }
+.bk-total .v { font: 600 17px/1.2 var(--text); }
+.bk-rest { margin-top: 10px; padding: 9px 12px; font-size: 12.5px; }
+
+/* figures elsewhere drop the serif too */
+.cell .v, .acct-name b, .gate h1, .lede h1, .hero h1 { font-family: var(--text); letter-spacing: -.02em; }
+.hero h1 { font-size: clamp(22px, 2.6vw, 30px); }
+a.cell:hover, .acct:hover { transform: none; }
+.pill.live .dot::after { animation-duration: 3.2s; }
+.now > * { border-top: 1px solid var(--line-2); }
+
+/* method notes: one click away instead of always on screen */
+footer .wrap > div { border-top: 1px solid var(--line); padding: 14px 0 40px; }
+.method summary {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
+  font-size: 12.5px; font-weight: 500; color: var(--fg-2); padding: 4px 0;
+}
+.method summary::-webkit-details-marker { display: none; }
+.method summary svg { transition: transform 160ms var(--ease-out); }
+.method[open] summary svg { transform: rotate(90deg); }
+.method summary:hover { color: var(--fg); }
+.method > div { padding-top: 8px; }
+
+@media (max-width: 1060px) {
+  .sum { grid-template-columns: minmax(0, 1fr); }
+  .sum-stats > :first-child { padding-left: 0; border-left: 0; }
+  .brd-row, .brd-hd { grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(80px, 1fr)) repeat(3, minmax(62px, .8fr)) minmax(44px, .5fr); }
+  .brd-spark, .brd-hd > :last-child { display: none; }
+}
+@media (max-width: 760px) {
+  .sum-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 0; }
+  .sum-stats > * { padding: 0 0 0 14px; }
+  .sum-stats > :nth-child(odd) { padding-left: 0; border-left: 0; }
+  .brd-hd { display: none; }
+  .brd-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 4px;
+    grid-template-areas: "name name name ret" "pnl open dd win";
+  }
+  .brd-row > .brd-acct { grid-area: name; }
+  .brd-row > [data-l="Return"] { grid-area: ret; }
+  .brd-row > [data-l="Net P&L"] { grid-area: pnl; }
+  .brd-row > [data-l="Open"] { grid-area: open; }
+  .brd-row > [data-l="Max DD"] { grid-area: dd; }
+  .brd-row > [data-l="Win rate"] { grid-area: win; }
+  .brd-row > [data-l="PF"] { display: none; }
+  .brd-row > [data-l]:not([data-l="Return"]) { text-align: left; }
+  .brd-row > [data-l]:not([data-l="Return"])::before { content: attr(data-l); display: block; font-size: 11px; color: var(--fg-3); margin-bottom: 2px; }
+  .brd-row .brd-bar { margin-left: 0; }
+  .brd-ea { margin-left: 16px; }
+}
+
 /* ---- responsive breakpoints */
 @media (max-width: 960px) {
   .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1293,9 +1454,13 @@ footer .eyebrow { margin-bottom: 8px; }
 
   <footer>
     <div class="wrap"><div>
-      <div class="eyebrow">Notes and method</div>
-      <p id="foot-a"></p>
-      <p>A trade is one MT5 position, counted when it is fully closed. Net is profit after commission, swap and fees. A win is a net above zero. Profit factor is gross profit divided by gross loss, and is left blank until there is a losing trade. Drawdown is the largest peak-to-valley fall of equity, sampled every minute.</p>
+      <details class="method">
+        <summary><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>How the figures are measured</summary>
+        <div>
+          <p id="foot-a"></p>
+          <p>A trade is one MT5 position, counted when it is fully closed. Net is profit after commission, swap and fees. A win is a net above zero. Profit factor is gross profit divided by gross loss, and is left blank until there is a losing trade. Drawdown is the largest peak-to-valley fall of equity, sampled every minute.</p>
+        </div>
+      </details>
       <p><button class="link" id="out" type="button">Sign out of this device</button></p>
     </div></div>
   </footer>
@@ -1575,8 +1740,9 @@ const ui = {
   hiddenSeries: new Set(), // account titles hidden on multi-series chart
   hoverSeries: null,       // hovered legend series name
   chartRange: 'all',       // 'all' | '72h' | '24h' | 'today'
-  ovTrade: { q: '', acct: 'all', side: 'all', sort: 'close', dir: -1, limit: 25 },
-  acTrade: { q: '', side: 'all', engine: 'all', symbol: 'all', sort: 'close', dir: -1, limit: 25 },
+  ovTrade: { q: '', acct: 'all', side: 'all', sort: 'close', dir: -1, limit: 10, page: 10 },
+  logAll: false,           // overview change log: every entry in full, or the newest LOG_PEEK clamped
+  acTrade: { q: '', side: 'all', engine: 'all', symbol: 'all', sort: 'close', dir: -1, limit: 25, page: 25 },
   lastExportRows: [],
   lastExportName: 'trades.csv',
 };
@@ -1782,7 +1948,7 @@ function put(id, html) {
 }
 const route = () => { const h = location.hash.slice(1); return snap && snap.accounts.some((a) => a.id === h) ? h : 'overview'; };
 addEventListener('hashchange', () => {
-  ui.acTrade = { q: '', side: 'all', engine: 'all', symbol: 'all', sort: 'close', dir: -1, limit: 25 };
+  ui.acTrade = { q: '', side: 'all', engine: 'all', symbol: 'all', sort: 'close', dir: -1, limit: 25, page: 25 };
   render();
   scrollTo({ top: 0, behavior: 'auto' });
 });
@@ -2008,6 +2174,7 @@ function tickBook() {
   if ([...document.querySelectorAll('.pos-plan[data-pms]')].some((el) => isStale(Number(el.dataset.pms), serverNow()) !== el.classList.contains('stale'))) render();
 }
 
+const LOG_PEEK = 3;   // change-log entries the overview shows before "Show all"
 const BOOK_HOW = 'Each line runs from stop to target with the entry marked; click any position for exact quote & ticket details';
 const BOOK_SORT_LABELS = { loss: ORDER_WORDS, gain: 'largest gain first', held: 'longest held first', sym: 'sorted by symbol' };
 const bookSrc = (lines, drawn, conv) => (lines ? `Source: each terminal’s open positions, refreshed every 10 seconds. ${!drawn.priced ? 'The terminals publish no live price, so each line shows the plan, not where price is now.'
@@ -2113,8 +2280,9 @@ document.addEventListener('click', (ev) => {
   const more = ev.target.closest('[data-trade-more]');
   if (more) {
     const st = route() === 'overview' ? ui.ovTrade : ui.acTrade;
-    st.limit = st.limit > 25 ? 25 : 10000; render(); return;
+    st.limit = st.limit > st.page ? st.page : 10000; render(); return;
   }
+  if (ev.target.closest('[data-log-more]')) { ui.logAll = !ui.logAll; render(); return; }
   const drill = ev.target.closest('[data-drill-kind]');
   if (drill) {
     const k = drill.dataset.drillKind, v = drill.dataset.drillVal;
@@ -2170,20 +2338,16 @@ const tradeCtrlHtml = (isOverview) => `<div class="ctrl-bar" id="trade-ctrl">
   </div>
 </div>`;
 
+/* One overview section: a plain title, a short count beside it, and the body. */
+const osec = (id, body, act = '') => `<section class="os" id="${id}-sec" aria-labelledby="${id}-t"><div class="os-head"><h2 id="${id}-t"></h2><span class="os-meta" id="${id}-meta"></span>${act ? `<div class="os-act">${act}</div>` : ''}</div>${body}</section>`;
 const overviewShell = () => `
   <div id="banner" hidden style="display:grid;gap:8px"></div>
-  <section class="lede">
-    <div class="kicker" id="kicker"></div>
-    <h1 id="headline"></h1>
-    <ol class="takeaways" id="takeaways"></ol>
-    <nav class="jump-rail" id="ov-jumps" aria-label="Jump to section"></nav>
-  </section>
-  <section aria-label="Key portfolio metrics"><div class="strip" id="strip"></div></section>
-  ${ex('book', '<span id="book-sub"></span>', '<div class="ctrl-bar" id="book-ctrl" hidden></div><div class="book" id="book"></div>', '<span id="book-src"></span>', 'id="book-sec"')}
-  ${ex('roster', '<span id="roster-sub"></span>', '<div class="roster" id="roster"></div>', 'Source: each terminal’s run record and the broker’s deal history. Select any account row for its full report.', 'id="roster-sec"')}
-  ${ex('log', '<span id="log-sub"></span>', '<div class="log" id="log"></div>', 'Source: each terminal’s run record for program and preset changes; the other entries are the operator’s own notes.', 'id="log-sec" hidden')}
-  ${ex('idx', '<span id="idx-sub"></span>', '<div class="chart-bar"><div class="legend" id="idx-legend"></div><div class="seg-ctrl" id="idx-range" role="group" aria-label="Chart timeframe"></div></div><div class="chart" id="idx"></div>', 'Source: account equity as reported by each terminal, sampled every minute. Click any account in the legend to toggle or rescale.', 'id="idx-sec"')}
-  ${ex('latest', '<span id="latest-n"></span>', `${tradeCtrlHtml(true)}<div id="latest"></div>`, 'Source: the broker’s deal history. Net is after commission, swap and fees.', 'id="latest-sec"')}`;
+  <section class="sum" id="sum" aria-label="Result since the start"></section>
+  ${osec('board', '<div class="brd-hd" aria-hidden="true"><span>Account</span><span>Return</span><span>Net P&amp;L</span><span>Open</span><span>Max DD</span><span>Win rate</span><span>PF</span><span>Equity</span></div><ol class="brd" id="board"></ol>')}
+  ${osec('book', '<div class="ctrl-bar" id="book-ctrl" hidden></div><div class="book" id="book"></div>')}
+  ${osec('idx', '<div class="chart-bar"><div class="legend" id="idx-legend"></div><div class="seg-ctrl" id="idx-range" role="group" aria-label="Chart timeframe"></div></div><div class="chart" id="idx"></div>')}
+  ${osec('latest', `${tradeCtrlHtml(true)}<div id="latest"></div>`)}
+  ${osec('log', '<div class="log" id="log"></div><div id="log-more"></div>')}`;
 
 function renderBookControls(holding, multi) {
   const el = $('book-ctrl');
@@ -2231,62 +2395,45 @@ function renderOverview() {
   const F = bookTotal(ok, rep);
   const liveEqPct = tm.base > 0 ? (tm.equity - tm.base) / tm.base * 100 : null;
 
-  put('ov-jumps', [
-    openCnt || pending ? `<a class="jump-pill emph" href="#book-sec" data-jump="book-sec">Open book <span class="cnt">${openCnt}</span></a>` : '',
-    `<a class="jump-pill" href="#roster-sec" data-jump="roster-sec">Accounts <span class="cnt">${snap.accounts.length}</span></a>`,
-    (snap.log || []).length ? `<a class="jump-pill" href="#log-sec" data-jump="log-sec">What changed <span class="cnt">${snap.log.length}</span></a>` : '',
-    `<a class="jump-pill" href="#idx-sec" data-jump="idx-sec">Equity curve</a>`,
-    `<a class="jump-pill" href="#latest-sec" data-jump="latest-sec">Closed trades <span class="cnt">${trades}</span></a>`,
-  ].filter(Boolean).join(''));
+  /* the result, then the four figures that qualify it */
+  const n = inTotal.length, cutoff = esc(snap.cutoff_label);
+  const winRatio = trades ? wins / trades * 100 : 0, thin = trades < 30 * Math.max(1, ok.length);
+  put('sum', `<div>
+      <div class="sum-k">Net profit · ${n === snap.accounts.length ? pl(n, 'account', 'accounts') : `${n} of ${snap.accounts.length} accounts`} · since ${cutoff}</div>
+      <div class="sum-v"><span class="big ${tone(T.net)}">${money(T.net, R, true)}</span>${tm.returnPct != null ? `<span class="delta-pill ${tone(tm.returnPct)}">${pct(tm.returnPct)}</span>` : ''}</div>
+      <div class="sum-sub">on <b>${money(tm.base, R)}</b> · a 2,000 base per account · closed trades, net of costs</div>
+    </div>
+    <dl class="sum-stats">
+      <div><dt>Live equity</dt><dd>${money(tm.equity, R)}</dd><dd class="s ${tone(liveEqPct)}">${liveEqPct != null ? `${pct(liveEqPct)} incl. open` : '—'}</dd></div>
+      ${openCnt || pending ? '<a class="sum-link" href="#book-sec" data-jump="book-sec">' : '<div>'}<dt>Floating</dt><dd class="${tone(F)}">${F ? money(F, R, true) : 'Flat'}</dd><dd class="s">${openCnt} open${pending ? ` · ${pending} resting` : ''}</dd>${openCnt || pending ? '</a>' : '</div>'}
+      <div><dt>Win rate</dt><dd>${trades ? pct(winRatio, false, 0) : '—'}</dd><dd class="s">${wins} won · ${losses} lost${trades && thin ? ' · early' : ''}</dd></div>
+      <div><dt>Terminals</dt><dd class="${running === snap.accounts.length ? '' : 'loss'}">${running} / ${snap.accounts.length}</dd><dd class="s">${running === snap.accounts.length ? 'all running' : 'need attention'}</dd></div>
+    </dl>`);
 
-  /* proportional positive profit bar */
-  const posParts = inTotal.filter((a) => a.rep.net > 0);
-  const posSum = posParts.reduce((s, a) => s + a.rep.net, 0);
-  const propBar = posSum > 0 ? `<div class="prop-bar" title="Share of positive realized gains">${posParts.map((a) => {
-    const i = snap.accounts.indexOf(a), pctShare = (a.rep.net / posSum * 100).toFixed(1);
-    return `<span style="--c:${SERIES[i % SERIES.length]};flex:${a.rep.net}" title="${esc(a.title)}: ${pctShare}% of gains"></span>`;
-  }).join('')}</div>` : '';
-
-  const winRatio = trades ? wins / trades * 100 : 0;
-  put('strip', `<div class="cell total">
-      <div class="cell-top">
-        <div class="eyebrow">Total net profit · ${inTotal.length === snap.accounts.length ? `all ${inTotal.length} accounts` : `${inTotal.length} of ${snap.accounts.length} accounts`}</div>
-        <span class="base-tag">2,000 base per account</span>
-      </div>
-      <div class="v-row">
-        <div class="v ${tone(T.net)}">${money(T.net, R, true)}</div>
-        ${tm.returnPct != null ? `<span class="delta-pill ${tone(tm.returnPct)}">${pct(tm.returnPct)}</span>` : ''}
-      </div>
-      <div class="cell-meta-row">
-        <span>Base <b>${money(tm.base, R)}</b></span>
-        <span>Floating <b class="${tone(F)}">${F ? money(F, R, true) : 'Flat'}</b></span>
-        <span>Live equity <b>${money(tm.equity, R)}</b>${liveEqPct != null ? ` <span class="${tone(liveEqPct)}">(${pct(liveEqPct)})</span>` : ''}</span>
-      </div>
-      ${propBar}
-      <div class="split">${ok.map((a) => { const i = snap.accounts.indexOf(a); return `<a href="#${esc(a.id)}" style="--c:${SERIES[i % SERIES.length]}"><i></i>${esc(a.title)} <b class="${tone(a.stats.net)}">${a.rep ? money(a.rep.net, R, true) : money(a.stats.net, a.currency, true)}</b>${a.rep ? '' : '<small>excl.</small>'}</a>`; }).join('')}</div>
-    </div>` +
-    `<div class="cell">
-      <div class="eyebrow">Win rate</div>
-      <div class="v">${trades ? pct(winRatio, false, 0) : '—'}</div>
-      ${trades ? `<div class="mini-bar" aria-hidden="true"><div class="ok" style="width:${winRatio.toFixed(1)}%"></div><div class="bad" style="width:${(100 - winRatio).toFixed(1)}%"></div></div>` : ''}
-      <div class="s"><b>${wins}</b> won · <b>${losses}</b> lost · ${trades} closed</div>
-      ${trades ? `<div class="wr-break" aria-label="Win rate by account">${ok.map((a) => {
-        const i = snap.accounts.indexOf(a), st = a.stats, r = st.win_rate == null ? null : Math.max(0, Math.min(100, Number(st.win_rate)));
-        return `<a class="wr-row" href="#${esc(a.id)}" style="--c:${SERIES[i % SERIES.length]}" title="${esc(a.title)}: ${st.wins} won, ${st.losses} lost of ${st.trades} closed"><span class="n"><i></i><span>${esc(a.title)}</span><b>${r == null ? '—' : pct(r, false, 0)}</b></span><span class="bar"><i style="width:${r == null ? 0 : r}%"></i></span></a>`;
-      }).join('')}</div>` : ''}
-    </div>` +
-    `${openCnt || pending ? '<a class="cell" href="#book-sec" data-jump="book-sec">' : '<div class="cell">'}
-      <div class="eyebrow">In the market now</div>
-      <div class="v">${openCnt}</div>
-      <div class="s">open position${openCnt === 1 ? '' : 's'} · <b>${pending}</b> resting order${pending === 1 ? '' : 's'}</div>
-      ${openCnt || pending ? `<div class="cell-cta">View open book ↓</div>` : ''}
-    ${openCnt || pending ? '</a>' : '</div>'}` +
-    `<div class="cell">
-      <div class="eyebrow">Terminals</div>
-      <div class="v">${running}<span class="dim"> / ${snap.accounts.length}</span></div>
-      <div class="s">${running === snap.accounts.length ? 'All running &amp; connected' : 'Attention required'}</div>
-      <div class="term-dots">${snap.accounts.map((a) => { const st = accountState(a); return `<span class="term-dot ${st.cls}" title="${esc(a.title)}: ${esc(st.text)}"><i></i>${esc(a.title.split(' ')[0])}</span>`; }).join('')}</div>
-    </div>`);
+  /* scoreboard: best return first; each row opens the account */
+  const rows = snap.accounts.map((a, i) => ({ a, i, r: a.error ? -Infinity : bz(a).returnPct ?? -Infinity })).sort((x, y) => y.r - x.r || x.i - y.i);
+  const maxNet = Math.max(1, ...ok.map((a) => Math.abs(a.rep ? a.rep.net : a.stats.net)));
+  put('board-t', 'Accounts');
+  put('board-meta', `${pl(snap.accounts.length, 'account', 'accounts')} · ${pl(trades, 'closed trade', 'closed trades')} · amounts in ${esc(R)}, best return first`);
+  put('board', rows.map(({ a, i }) => {
+    const c = SERIES[i % SERIES.length], st = accountState(a);
+    const name = `<div class="brd-name"><i></i><b>${esc(a.title)}</b><small>••${esc(a.login_tail)}</small><span class="st ${st.cls}" title="${esc(st.text)}"></span></div>`;
+    if (a.error) return `<li><a class="brd-row" href="#${esc(a.id)}" style="--c:${c}"><div class="brd-acct">${name}<div class="brd-ea bad">Cannot be read</div></div><div class="brd-err">${esc(a.error)}</div></a></li>`;
+    const s = a.stats, b = bz(a), conv = a.rep && a.rep.converted, R2 = a.rep ? R : a.currency;
+    const net = a.rep ? a.rep.net : s.net, fl = a.rep ? a.rep.floating : a.floating;
+    const sub = st.cls === 'ok' ? `${esc(a.ea.name)} ${esc(a.ea.build)} · ${esc(a.ea.preset)} · ${esc(a.ea.chart)}` : esc(st.text);
+    const own = conv ? ` title="${esc(money(s.net, a.currency, true))} in the account’s own currency"` : '';
+    return `<li><a class="brd-row" href="#${esc(a.id)}" style="--c:${c}" aria-label="${esc(a.title)}: return ${esc(pct(b.returnPct))}, net ${esc(money(net, R2, true))}">
+      <div class="brd-acct">${name}<div class="brd-ea${st.cls === 'ok' ? '' : ' bad'}" title="${sub}">${sub}</div></div>
+      <div class="r" data-l="Return"><div class="brd-v lead ${tone(b.returnPct)}">${pct(b.returnPct, true, 1)}</div></div>
+      <div class="r" data-l="Net P&amp;L"><div class="brd-v ${tone(net)}"${own}>${money(net, R2, true)}</div><span class="brd-bar" style="width:${Math.max(4, Math.round(Math.abs(net) / maxNet * 72))}px;${net < 0 ? 'background:var(--loss)' : ''}"></span></div>
+      <div class="r" data-l="Open"><div class="brd-v ${tone(fl)}">${a.open.length ? money(fl, R2, true) : '—'}</div><div class="brd-s">${a.open.length ? pl(a.open.length, 'position', 'positions') : a.status.pending ? `${a.status.pending} resting` : 'flat'}</div></div>
+      <div class="r" data-l="Max DD"><div class="brd-v">${a.equity_dd && b.eqDdPct != null ? pct(b.eqDdPct, false) : '0.00%'}</div></div>
+      <div class="r" data-l="Win rate"><div class="brd-v">${s.win_rate == null ? '—' : pct(s.win_rate, false, 0)}</div><div class="brd-s">${s.wins}W · ${s.losses}L</div></div>
+      <div class="r" data-l="PF"><div class="brd-v">${ratio(s.profit_factor)}</div></div>
+      <div class="brd-spark" aria-hidden="true">${sparkline(a.curve, a.start_balance, c)}</div>
+    </a></li>`;
+  }).join(''));
 
   /* open book */
   const holding = ok.filter((a) => a.open.length), allIn = holding.every((a) => a.rep);
@@ -2297,9 +2444,9 @@ function renderOverview() {
   const restingChips = restingAccounts.map((a) => `<span class="rest-chip" style="--c:${SERIES[snap.accounts.indexOf(a) % SERIES.length]}"><i></i>${esc(a.title)}: ${word(a.status.pending)}</span>`).join('');
   const conv = shownHolding.filter((a) => a.rep && a.rep.converted);
   $('book-sec').hidden = !openCnt && !pending;
-  put('book-t', openCnt ? `${cap(word(openCnt))} ${openCnt === 1 ? 'position is' : 'positions are'} open${holding.length === 1 ? ` on ${esc(holding[0].title)}` : ''}${allIn ? `, floating ${M(F, R, true)}` : ''}${lead ? `; ${esc(lead.title)} carries the most` : ''}`
-    : `No position is open; ${word(pending)} resting order${pending === 1 ? ' is' : 's are'} waiting for price`);
-  put('book-sub', openCnt ? `Open positions by account, ${BOOK_SORT_LABELS[ui.bookSort]}; floating result in ${esc(R)}. ${BOOK_HOW}` : `Open positions appear here with their stops, targets and floating result in ${esc(R)}`);
+  put('book-t', 'Open positions');
+  put('book-meta', openCnt ? `${openCnt} open${allIn ? ` · floating <b class="${tone(F)}">${money(F, R, true)}</b>` : ''}${lead ? ` · most on ${esc(lead.title)}` : ''}${pending ? ` · ${pending} resting` : ''} · line runs stop → target, tap a row for detail`
+    : `none open · ${pl(pending, 'resting order', 'resting orders')} waiting for price`);
   renderBookControls(holding, true);
 
   const shownOpenCount = shownHolding.reduce((s, a) => s + a.open.length, 0);
@@ -2312,80 +2459,26 @@ function renderOverview() {
         : `<span class="${tone(a.floating)}">${money(a.floating, a.currency, true)}</span> <small>not in the total</small>` };
   }), { multi: true, convert: true, ccy: R, report: rep,
     empty: openCnt ? '' : `Resting, not yet filled: ${restingAccounts.map((a) => `${esc(a.title)} ${word(a.status.pending)}`).join(', ')}. Each order becomes a line here once it fills; the terminals publish how many orders rest, not their prices.`,
-    rest: openCnt && pending ? `<span>Resting, not yet filled (${word(pending)}):</span>${restingChips}<span class="dim">Terminals publish order counts, not trigger prices.</span>` : '',
+    rest: openCnt && pending ? `<span>Resting, not yet filled:</span>${restingChips}<span class="dim">Terminals publish counts, not prices.</span>` : '',
     totalLabel: ui.bookAcct === 'all'
       ? `Total floating, ${word(openCnt)} position${openCnt === 1 ? '' : 's'}${allIn ? '' : `, without ${esc(holding.filter((a) => !a.rep).map((a) => a.title).join(', '))} (no exchange rate)`}`
       : `${esc(shownHolding[0]?.title || '')} floating, ${word(shownOpenCount)} position${shownOpenCount === 1 ? '' : 's'}`,
     totalValue: `<span class="${tone(shownFloat)}">${money(shownFloat, R, true)}</span>` });
-  put('book-src', bookSrc(shownOpenCount, drawn, conv.length ? ` ${esc(conv.map((a) => a.title).join(', '))} ${conv.length === 1 ? 'is' : 'are'} converted to ${esc(R)} one position at a time, so ${conv.length === 1 ? 'its rows' : 'their rows'} can differ from ${conv.length === 1 ? 'its subtotal' : 'the subtotals'} by a penny.` : ''));
-
-  /* executive headline & 3 takeaways */
-  const n = inTotal.length, cutoff = esc(snap.cutoff_label), subj = n === 1 ? 'The account is' : `The ${word(n)} accounts are`;
-  const ranked = inTotal.map((a) => ({ a, net: a.rep.net })).sort((x, y) => y.net - x.net), top = ranked[0], bottom = ranked[ranked.length - 1];
-  const gains = ranked.reduce((s, x) => s + Math.max(0, x.net), 0), share = top && gains > 0 ? Math.round(top.net / gains * 100) : null;
-  const ahead = ranked.filter((x) => x.net > 0).length;
-  const systems = [...new Set(ok.map((a) => `${a.ea.name} ${a.ea.build}`))], presets = new Set(ok.map((a) => a.ea.preset));
-  put('kicker', `${systems.length === 1 ? `${esc(ok[0].ea.name)} forward test` : 'Forward test'} · demo accounts · since ${cutoff}`);
-  put('headline', !n ? 'No account can be read at the moment'
-    : !trades ? `No trade has closed since ${cutoff}; ${n === 1 ? 'the account is' : `the ${word(n)} accounts are`} unchanged`
-    : T.net > 0 ? `${subj} up ${M(T.net, R)} (${P(tm.returnPct)}) since ${cutoff}${n > 1 && share >= 50 ? `, with ${esc(top.a.title)} earning ${share}% of the gains` : ''}`
-    : T.net < 0 ? `${subj} down ${M(-T.net, R)} (${P(tm.returnPct)}) since ${cutoff}${n > 1 && bottom.net < 0 ? `, with ${esc(bottom.a.title)} the largest drag` : ''}`
-    : `${subj} level since ${cutoff}`);
-  const dd = ok.map((a) => ({ a, p: bz(a).eqDdPct })).filter((x) => x.p > 0).sort((x, y) => y.p - x.p)[0];
-  put('takeaways', !n ? '' : [
-    `<b>Result.</b> Net profit is ${M(T.net, R, true)} on ${M(tm.base, R)} of capital (${P(tm.returnPct)}). ${n < 2 ? '' : ahead === n ? `${n === 2 ? 'Both' : `All ${word(n)}`} accounts are ahead.` : ahead === 0 ? `None of the ${word(n)} accounts is ahead.` : `${cap(word(ahead))} of the ${word(n)} accounts ${ahead === 1 ? 'is' : 'are'} ahead.`}`,
-    !trades ? '<b>Where it comes from.</b> Nothing has closed yet, so there is no result to attribute.'
-      : n < 2 ? `<b>Where it comes from.</b> ${esc(top.a.title)} is the only account reporting.`
-      : gains > 0 ? `<b>Where it comes from.</b> ${esc(top.a.title)} contributes ${M(top.net, R, true)}${share == null ? '' : `, ${share}% of the gains`}; ${esc(bottom.a.title)} ${bottom.net < 0 ? `is behind by ${M(-bottom.net, R)}` : `adds the least at ${M(bottom.net, R, true)}`}.`
-      : `<b>Where it comes from.</b> ${esc(bottom.a.title)} is the largest drag at ${M(bottom.net, R, true)}.`,
-    `<b>How much to read into it.</b> ${cap(pl(trades, 'trade has', 'trades have'))} closed (${wins} won, ${losses} lost)${trades < 30 * ok.length ? ', too few to rely on win rate or profit factor yet' : ''}. ${dd ? `The deepest equity drawdown is ${P(dd.p, false)}, on ${esc(dd.a.title)}` : 'No account has drawn down'}; ${openCnt ? `${pl(openCnt, 'position is', 'positions are')} open now` : 'nothing is open now'}.`,
-  ].map((t) => `<li>${t}</li>`).join(''));
 
   /* change log */
   const logEntries = logFor(snap.log, null);
   $('log-sec').hidden = !logEntries.length;
-  put('log-t', logHeadline(logEntries, 'how these figures read'));
-  put('log-sub', 'Program and preset changes, and the operator’s notes on what the figures alone do not say; newest first');
-  put('log', logRows(logEntries, Object.fromEntries(snap.accounts.map((a) => [a.id, a.title])), LOG_FMT, true));
-
-  /* account roster */
-  put('roster-t', !ok.length ? 'Which system each account runs'
-    : systems.length === 1 ? (ok.length === 1 ? `The account runs ${esc(systems[0])} on the ${esc(ok[0].ea.preset)} preset` : `${cap(word(ok.length))} accounts run ${esc(systems[0])}, ${presets.size === ok.length ? 'each on its own preset' : 'across ' + pl(presets.size, 'preset', 'presets')}`)
-    : 'The accounts run different systems');
-  put('roster-sub', `System, preset, active engines and live result per account; amounts in ${esc(R)}`);
-  put('roster', snap.accounts.map((a, i) => {
-    const c = SERIES[i % SERIES.length];
-    if (a.error) return `<a class="acct" href="#${esc(a.id)}" style="--c:${c}"><div><div class="acct-name"><b>${esc(a.title)}</b><span class="num">••${esc(a.login_tail)}</span></div><div class="acct-id">${esc(a.terminal)}</div></div><div class="loss">${esc(a.error)}</div><div></div></a>`;
-    const s = a.stats, on = a.ea.engines.filter((e) => e.enabled);
-    const b = bz(a), conv = a.rep && a.rep.converted, v0 = a.rep || { net: s.net, balance: a.balance, floating: a.floating }, vc = a.rep ? R : a.currency;
-    const v = { ...v0, balance: v0.balance + (a.rep ? shiftInReport(a, b, rep) : b.shift) };
-    return `<a class="acct" href="#${esc(a.id)}" style="--c:${c}">
-      <div>
-        <div class="acct-name"><b>${esc(a.title)}</b><span class="num">••${esc(a.login_tail)}</span></div>
-        <div class="acct-id">${esc(a.server)} · ${esc(a.currency)}${conv ? ` → ${esc(R)}` : ''} · 1:${a.leverage} · ${esc(a.mode)} · ${esc(a.terminal)}</div>
-        <div class="runs">
-          <div class="ea">${esc(a.ea.name)} <span>${esc(a.ea.build)} · preset</span> ${esc(a.ea.preset)} <span class="nw">· ${esc(a.ea.chart)}</span>${sinceHint(a, LOG_FMT)}</div>
-          <div class="chips">${on.map((e) => `<span class="chip">${esc(e.name)} <span class="num">#${e.magic}</span></span>`).join('') || '<span class="chip off">no engine switched on</span>'}</div>
-        </div>
-      </div>
-      <div class="mets">
-        <div class="met"><div class="l">Net profit</div><div class="v ${tone(s.net)}">${money(v.net, vc, true)}</div><div class="s ${tone(b.returnPct)}">${pct(b.returnPct)}</div>${conv ? `<div class="s">${money(s.net, a.currency, true)}</div>` : ''}</div>
-        <div class="met"><div class="l">Balance</div><div class="v">${money(v.balance, vc)}</div><div class="s ${tone(a.floating)}">${a.floating ? `${money(v.floating, vc, true)} open` : 'flat'}</div>${conv ? `<div class="s">${money(b.bal(a.balance), a.currency)}</div>` : ''}</div>
-        <div class="met"><div class="l">Win rate</div><div class="v">${s.win_rate == null ? '—' : pct(s.win_rate, false, 0)}</div><div class="s">${s.wins}W · ${s.losses}L</div></div>
-        <div class="met"><div class="l">Max DD / PF</div><div class="v ${a.equity_dd ? 'loss' : ''}">${a.equity_dd && b.eqDdPct != null ? pct(-b.eqDdPct) : '0.00%'}</div><div class="s">PF ${ratio(s.profit_factor)}</div></div>
-      </div>
-      <div class="spark">
-        <div class="spark-top"><span class="state" data-state="${esc(a.id)}"></span><span class="acct-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5"/></svg></span></div>
-        ${sparkline(a.curve, a.start_balance, c)}
-      </div>
-    </a>`;
-  }).join(''));
+  const logShown = ui.logAll ? logEntries : logEntries.slice(0, LOG_PEEK);
+  put('log-t', 'Changes &amp; notes');
+  put('log-meta', `${logEntries.length} · program changes and operator notes, newest first`);
+  $('log').classList.toggle('clamp', !ui.logAll);
+  put('log', logRows(logShown, Object.fromEntries(snap.accounts.map((a) => [a.id, a.title])), LOG_FMT, true));
+  put('log-more', logEntries.length > LOG_PEEK ? `<button class="more-btn" type="button" data-log-more aria-expanded="${!!ui.logAll}">${ui.logAll ? 'Show fewer' : `Show all ${logEntries.length}, in full`}</button>` : '');
 
   /* equity return comparison chart */
   const byRet = ok.map((a) => ({ a, r: bz(a).equityPct(a.equity) })).sort((x, y) => y.r - x.r);
-  put('idx-t', !byRet.length ? 'Return since the start' : byRet.length === 1 ? `${esc(byRet[0].a.title)} equity stands ${P(byRet[0].r)} on a 2,000 balance`
-    : `${esc(byRet[0].a.title)} leads on return at ${P(byRet[0].r)}; ${esc(byRet[byRet.length - 1].a.title)} is last at ${P(byRet[byRet.length - 1].r)}`);
-  put('idx-sub', 'Equity return since the start, measured on a 2,000 balance for each account');
+  put('idx-t', 'Equity return');
+  put('idx-meta', `including open positions, on a 2,000 base${byRet.length > 1 ? ` · ${esc(byRet[0].a.title)} leads at ${P(byRet[0].r)}` : ''} · tap a name to hide it`);
   const allTimes = ok.flatMap((a) => a.curve.length ? [a.curve[0][0], a.curve[a.curve.length - 1][0]] : []);
   renderRangeCtrl('idx-range', allTimes.length >= 2 ? Math.max(...allTimes) - Math.min(...allTimes) : 0);
 
@@ -2402,8 +2495,7 @@ function renderOverview() {
   setChart('idx', { kind: 'line', unit: 'pct', zero: true, series: visibleSeries });
 
   /* closed trades (filterable, sortable, exportable, mobile-card ready) */
-  put('latest-t', !trades ? `No trade has closed since ${cutoff}` : trades === 1 ? `The one closed trade ${wins ? 'was profitable' : 'was not profitable'}`
-    : wins === trades ? `${trades === 2 ? 'Both' : `All ${word(trades)}`} closed trades were profitable` : `${cap(word(wins))} of ${word(trades)} closed trades were profitable`);
+  put('latest-t', 'Closed trades');
 
   const all = ok.flatMap((a) => a.trades.map((t) => ({ ...t, acct: a, i: snap.accounts.indexOf(a), netR: t.net_rep != null ? t.net_rep : t.net })));
   const st = ui.ovTrade;
@@ -2446,7 +2538,7 @@ function renderOverview() {
     return `<th class="${cls} sort" data-sort="${col}" aria-sort="${active ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'}">${lbl}<span class="s-ico">${active ? (st.dir > 0 ? '↑' : '↓') : '↕'}</span></th>`;
   };
 
-  put('latest-n', all.length ? `${filt.length} of ${all.length} closed trades shown; net of costs, in ${esc(R)}` : `Closed trades will be listed here, in ${esc(R)}`);
+  put('latest-meta', all.length ? `${wins} of ${trades} won · net of costs, in ${esc(R)}` : `none since ${cutoff}`);
   put('latest', !all.length ? `<div class="empty">No trade has closed since ${esc(snap.cutoff_label)} yet.</div>`
     : !filt.length ? '<div class="empty">No closed trades match the current filter.</div>'
     : `<div class="tbl tbl-desktop"><table><thead><tr>${thS('close', 'Closed')}${thS('acct', 'Account')}${thS('symbol', 'Symbol')}<th>Side</th>${thS('lots', 'Lots', 'r')}<th>Engine</th><th>Exit</th>${thS('hold_s', 'Held', 'r')}${thS('net', 'Net', 'r')}</tr></thead><tbody>${shown.map((t) => {
@@ -2458,7 +2550,7 @@ function renderOverview() {
         <div class="m-tr-meta"><span class="who" style="--c:${SERIES[t.i % SERIES.length]}"><i></i>${esc(t.acct.title)}</span>${t.engine.toLowerCase() !== t.acct.title.toLowerCase() ? `<span>${esc(t.engine)}</span>` : ''}</div>
         <div class="m-tr-sub"><span>${esc(t.lots)} lots</span><span>Held ${dur(t.hold_s)}</span><span>${esc(dtf.format(t.close))}</span></div>
       </article>`).join('')}</div>`
-    + `<div class="tbl-foot"><span>Showing <b>${shown.length}</b> of <b>${filt.length}</b> trades · Filtered net <b class="${tone(filtSum)}">${money(filtSum, R, true)}</b></span>${filt.length > 25 ? `<button class="show-more" type="button" data-trade-more>${st.limit > 25 ? 'Show fewer' : `Show all ${filt.length} trades`}</button>` : ''}</div>`);
+    + `<div class="tbl-foot"><span>Showing <b>${shown.length}</b> of <b>${filt.length}</b> trades · Filtered net <b class="${tone(filtSum)}">${money(filtSum, R, true)}</b></span>${filt.length > st.page ? `<button class="show-more" type="button" data-trade-more>${st.limit > st.page ? 'Show fewer' : `Show all ${filt.length} trades`}</button>` : ''}</div>`);
 }
 
 /* ---- account view shell & renderer */
