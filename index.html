@@ -463,8 +463,8 @@ a.sum-link dd:not(.s) {
 /* ---- scoreboard (overview accounts table — sortable) */
 .brd { list-style: none; margin: 0; padding: 0; }
 .brd-hd, .brd-row {
-  display: grid; align-items: center; gap: 0 16px;
-  grid-template-columns: minmax(210px, 2.25fr) minmax(78px, .85fr) minmax(112px, 1.1fr) minmax(92px, .95fr) minmax(68px, .72fr) minmax(74px, .78fr) minmax(52px, .55fr) 108px;
+  display: grid; align-items: center; gap: 0 12px;
+  grid-template-columns: minmax(186px, 2.05fr) minmax(70px, .78fr) minmax(98px, 1.02fr) minmax(82px, .86fr) minmax(84px, .88fr) minmax(66px, .7fr) minmax(68px, .72fr) minmax(46px, .5fr) 104px;
 }
 .brd-hd {
   padding: 0 10px 8px; font-size: 11.5px; color: var(--fg-3);
@@ -549,6 +549,16 @@ a.sum-link dd:not(.s) {
 .seg-ctrl button[aria-pressed="true"] {
   background: var(--surface); color: var(--fg); box-shadow: var(--shadow-sm);
 }
+.cost-ctrl { height: 30px; padding: 2px; border-radius: 999px; }
+.cost-ctrl button { height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; }
+.cost-ctrl .c-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-3); flex-shrink: 0; }
+.cost-ctrl button[data-cost-mode="razor"][aria-pressed="true"] .c-dot { background: var(--accent); }
+.cost-ctrl button[data-cost-mode="broker"][aria-pressed="true"] .c-dot { background: var(--warn); }
+.cost-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border-radius: 999px;
+  background: var(--raised); border: 1px solid var(--line); color: var(--fg-2); font-size: 11.5px; font-weight: 500;
+}
+.cost-pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
 
 .search-box {
   position: relative; display: inline-flex; align-items: center;
@@ -1042,7 +1052,7 @@ footer p { max-width: 88ch; margin: 0 0 8px; }
   .sum-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sum-stats > :first-child { padding-left: 0; border-left: 0; }
   .brd-hd, .brd-row {
-    grid-template-columns: minmax(180px, 2.1fr) minmax(74px, .85fr) minmax(100px, 1.05fr) minmax(84px, .9fr) minmax(62px, .7fr) minmax(68px, .75fr) minmax(44px, .5fr);
+    grid-template-columns: minmax(168px, 1.9fr) minmax(66px, .75fr) minmax(92px, .98fr) minmax(76px, .82fr) minmax(78px, .84fr) minmax(60px, .68fr) minmax(64px, .72fr) minmax(42px, .48fr);
   }
   .brd-spark, .brd-hd > :last-child { display: none; }
 }
@@ -1053,21 +1063,24 @@ footer p { max-width: 88ch; margin: 0 0 8px; }
   .kbd-btn, .search-kbd { display: none; }
 }
 @media (max-width: 760px) {
+  .bar-top { flex-wrap: wrap; padding-block: 6px; row-gap: 6px; }
+  .cost-ctrl { order: 10; }
   .sum-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; }
   .sum-stats > * { padding: 0 0 0 14px; }
   .sum-stats > :nth-child(odd) { padding-left: 0; border-left: 0; }
   .brd-hd { display: none; }
   .brd-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 10px; padding: 13px 2px;
-    grid-template-areas: "name name name ret" "pnl open dd win";
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 10px; padding: 13px 2px;
+    grid-template-areas: "name name ret" "pnl costs open" "dd win pf";
   }
   .brd-row > .brd-acct { grid-area: name; }
   .brd-row > [data-l="Return"] { grid-area: ret; }
   .brd-row > [data-l="Net P&L"] { grid-area: pnl; }
+  .brd-row > [data-l="Costs"] { grid-area: costs; }
   .brd-row > [data-l="Open"] { grid-area: open; }
   .brd-row > [data-l="Max DD"] { grid-area: dd; }
   .brd-row > [data-l="Win rate"] { grid-area: win; }
-  .brd-row > [data-l="PF"] { display: none; }
+  .brd-row > [data-l="PF"] { grid-area: pf; }
   .brd-row > [data-l]:not([data-l="Return"]) { text-align: left; }
   .brd-row > [data-l]:not([data-l="Return"])::before {
     content: attr(data-l); display: block; font-size: 10.5px; color: var(--fg-3); margin-bottom: 2px;
@@ -1175,6 +1188,10 @@ footer p { max-width: 88ch; margin: 0 0 8px; }
         </a>
         <div class="since" id="since"></div>
         <div class="grow"></div>
+        <div class="seg-ctrl cost-ctrl" id="cost-ctrl" role="group" aria-label="Trading cost basis" hidden>
+          <button type="button" data-cost-mode="razor" aria-pressed="true"><span class="c-dot" aria-hidden="true"></span><span id="cost-razor-lbl">Pepperstone Raw</span></button>
+          <button type="button" data-cost-mode="broker" aria-pressed="false"><span class="c-dot" aria-hidden="true"></span>Broker feed</button>
+        </div>
         <div class="conn-wrap">
           <button class="pill wait" id="conn" type="button" aria-expanded="false" aria-controls="conn-pop">
             <span class="dot"></span>
@@ -1207,6 +1224,7 @@ footer p { max-width: 88ch; margin: 0 0 8px; }
         <summary><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>How figures are measured</summary>
         <div>
           <p id="foot-a"></p>
+          <p id="foot-cost" hidden></p>
           <p>A trade is one MT5 position counted on full close. Net is profit after commission, swap, and fees. A win is net above zero. Profit factor is gross profit divided by gross loss (blank until a losing trade closes). Max drawdown is peak-to-valley equity fall sampled every minute. Open position lines show exact stop, entry, target, and live close quote (bid for long, ask for short; muted when over 5 minutes old; diagonal break marks a shortened side).</p>
         </div>
       </details>
@@ -1225,6 +1243,7 @@ footer p { max-width: 88ch; margin: 0 0 8px; }
     </div>
     <div class="kbd-list">
       <div class="kbd-row"><span>Switch Overview / Accounts</span><span><kbd>1</kbd> – <kbd>6</kbd></span></div>
+      <div class="kbd-row"><span>Toggle Pepperstone Raw / Broker feed</span><span><kbd>C</kbd></span></div>
       <div class="kbd-row"><span>Toggle Light / Dark</span><span><kbd>T</kbd></span></div>
       <div class="kbd-row"><span>Search closed trades</span><span><kbd>/</kbd></span></div>
       <div class="kbd-row"><span>Export visible trades (CSV)</span><span><kbd>E</kbd></span></div>
@@ -1479,9 +1498,56 @@ function toast(msg) {
 }
 $('toast').addEventListener('click', () => { clearTimeout(toastTimer); $('toast').classList.remove('on'); });
 
+/* <cost-view> */
+/* Pepperstone Razor (Raw) cost-basis view selection. When the server sends an enabled cost_model + broker_view,
+   the snapshot's top-level figures already carry Pepperstone Raw costs by default across every account.
+   Switching to 'broker' overlays the server's exact Decimal unadjusted figures for side-by-side verification. */
+function hasCostModel(rawSnap) {
+  return Boolean(rawSnap && rawSnap.cost_model && rawSnap.cost_model.enabled && rawSnap.broker_view);
+}
+function effectiveCostMode(rawSnap, requested) {
+  if (!hasCostModel(rawSnap)) return 'none';
+  return requested === 'broker' ? 'broker' : 'razor';
+}
+function viewSnapshot(rawSnap, requested) {
+  if (!rawSnap || effectiveCostMode(rawSnap, requested) !== 'broker') return rawSnap;
+  const bv = rawSnap.broker_view;
+  return {
+    ...rawSnap,
+    report: bv.report,
+    accounts: rawSnap.accounts.map((a) => (!a.error && bv.accounts && bv.accounts[a.id] ? { ...a, ...bv.accounts[a.id] } : a)),
+  };
+}
+function costRateText(cm, moneyFn) {
+  if (!cm || cm.per_side_per_lot == null || cm.round_turn_per_lot == null) return '';
+  return `${moneyFn(cm.per_side_per_lot, cm.currency, false)}/side (${moneyFn(cm.round_turn_per_lot, cm.currency, false)}/lot RT)`;
+}
+function tradeCostTip(t, ccy, cmName, moneyFn) {
+  const parts = [];
+  if (t.model_commission) parts.push(`${cmName || 'Pepperstone Raw'}: ${moneyFn(t.model_commission, ccy, true)}`);
+  if (t.broker_costs) parts.push(`Broker swap/fee: ${moneyFn(t.broker_costs, ccy, true)}`);
+  else if (!parts.length) parts.push('No recorded costs');
+  return parts.join(' · ');
+}
+function acctCostTip(a, mode, moneyFn) {
+  const cm = a.cost_model;
+  if (mode === 'razor' && cm && cm.applied) {
+    const parts = [`${cm.name}: ${moneyFn(cm.closed_commission, a.currency, true)} (${costRateText(cm, moneyFn)})`];
+    if (cm.open_commission) parts.push(`Open est.: ${moneyFn(cm.open_commission, a.currency, true)}`);
+    if (cm.swap) parts.push(`Swap: ${moneyFn(cm.swap, a.currency, true)}`);
+    if (cm.broker_commission) parts.push(`Broker comm: ${moneyFn(cm.broker_commission, a.currency, true)}`);
+    if (cm.fee) parts.push(`Fee: ${moneyFn(cm.fee, a.currency, true)}`);
+    return parts.join(' · ');
+  }
+  const s = a.stats;
+  return `Broker comm: ${moneyFn(s.commission, a.currency, true)} · Swap: ${moneyFn(s.swap, a.currency, true)} · Fee: ${moneyFn(s.fee, a.currency, true)}`;
+}
+/* </cost-view> */
+
 /* ------------------------------------------------------------------ interactive UI state (preserved across 10s polls) */
 const ui = {
-  boardSort: 'ret',        // 'ret' | 'net' | 'open' | 'dd' | 'win' | 'pf' | 'name'
+  costMode: 'razor',       // 'razor' (default: Pepperstone Raw across all accounts) | 'broker'
+  boardSort: 'ret',        // 'ret' | 'net' | 'costs' | 'open' | 'dd' | 'win' | 'pf' | 'name'
   boardDir: -1,
   bookSort: 'loss',        // 'loss' | 'gain' | 'held' | 'sym'
   bookAcct: 'all',
@@ -1504,7 +1570,22 @@ const ON_PAGES = location.hostname.endsWith('github.io');
 let API = '';
 let token = store.get('eadesk.token');
 let open = store.get('eadesk.open') === '1';
-let snap = null, version = 0, skew = 0, lastOk = 0, buildError = null, running = false, ctrl = null, lastFail = false;
+let rawSnap = null, snap = null, version = 0, skew = 0, lastOk = 0, buildError = null, running = false, ctrl = null, lastFail = false;
+
+function syncCostView() { snap = viewSnapshot(rawSnap, ui.costMode); }
+function setCostMode(mode, announce = false) {
+  if (!hasCostModel(rawSnap)) return;
+  const next = mode === 'broker' ? 'broker' : 'razor';
+  if (ui.costMode === next) return;
+  ui.costMode = next;
+  ui.prevFloating.clear();
+  syncCostView();
+  render();
+  if (announce) {
+    const label = (rawSnap.cost_model && rawSnap.cost_model.short_name) || 'Pepperstone Raw';
+    toast(next === 'razor' ? `${label} costs applied across all accounts` : `Showing raw broker feed (${label} excluded)`);
+  }
+}
 
 async function findApi() {
   if (!ON_PAGES) return '';
@@ -1549,7 +1630,10 @@ function renderConnPopover() {
     return `<div class="pop-row"><span class="who" style="--c:${SERIES[i % SERIES.length]}"><i></i>${esc(a.title)}</span><span class="state ${s.cls}"><span class="dot"></span>${esc(s.cls === 'ok' ? hb : s.text)}</span></div>`;
   }).join('');
   const rates = Object.entries(snap.report.rates || {}).map(([c, r]) => `<div>FX: <b class="mono">1 ${esc(snap.report.currency)} = ${Number(r).toFixed(4)} ${esc(c)}</b></div>`).join('');
-  pop.innerHTML = `<div class="pop-h"><b>Desk Health</b><span class="dim">10s poll</span></div><div class="pop-list">${rows}</div><div class="pop-meta">${rates}<div>Poll ${lastOk ? esc(hmf.format(lastOk)) : '—'} · ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</div></div>`;
+  const mode = effectiveCostMode(rawSnap, ui.costMode);
+  const cmLbl = (rawSnap && rawSnap.cost_model && rawSnap.cost_model.short_name) || 'Pepperstone Raw';
+  const costRow = mode !== 'none' ? `<div>Costs: <b>${mode === 'razor' ? esc(cmLbl) : 'Broker feed'}</b></div>` : '';
+  pop.innerHTML = `<div class="pop-h"><b>Desk Health</b><span class="dim">10s poll</span></div><div class="pop-list">${rows}</div><div class="pop-meta">${costRow}${rates}<div>Poll ${lastOk ? esc(hmf.format(lastOk)) : '—'} · ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</div></div>`;
 }
 $('conn').addEventListener('click', (ev) => { ev.stopPropagation(); setConnPop($('conn-pop').dataset.open !== 'true'); });
 document.addEventListener('click', (ev) => {
@@ -1565,14 +1649,14 @@ async function poll() {
       if (ON_PAGES && (!API || fails >= 2)) API = await findApi();
       ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 40000);
-      const r = await fetch(`${API}/api/snapshot?v=${version}&wait=${snap ? 25 : 0}`, { headers: open ? {} : { Authorization: `Bearer ${token}` }, signal: ctrl.signal, cache: 'no-store' });
+      const r = await fetch(`${API}/api/snapshot?v=${version}&wait=${rawSnap ? 25 : 0}`, { headers: open ? {} : { Authorization: `Bearer ${token}` }, signal: ctrl.signal, cache: 'no-store' });
       clearTimeout(timer);
       if (r.status === 401) { const wasOpen = open; setOpen(false); signOut(wasOpen ? 'The desk now asks for its password.' : 'Your session has ended. Sign in again.'); return; }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j = await r.json();
       skew = j.now - Date.now(); lastOk = Date.now(); fails = 0; lastFail = false;
       buildError = j.error || null;
-      if (!j.unchanged) { version = j.v; if (j.snapshot) { snap = j.snapshot; render(); } }
+      if (!j.unchanged) { version = j.v; if (j.snapshot) { rawSnap = j.snapshot; syncCostView(); render(); } }
       renderBanner(); tickConn();
     } catch (e) {
       if (!running) break;
@@ -1595,7 +1679,7 @@ async function askOpen() {
   setOpen((await r.json()).open === true);
 }
 function showGate(msg) { $('app').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; setTimeout(() => $('pw').focus(), 30); }
-function signOut(msg) { stopPoll(); token = null; snap = null; version = 0; store.set('eadesk.token', null); $('view').innerHTML = ''; last.clear(); showGate(msg); }
+function signOut(msg) { stopPoll(); token = null; rawSnap = null; snap = null; version = 0; store.set('eadesk.token', null); $('view').innerHTML = ''; last.clear(); showGate(msg); }
 $('out').addEventListener('click', () => signOut(''));
 $('pw-toggle').addEventListener('click', () => {
   const inp = $('pw'), show = inp.type === 'password';
@@ -1699,6 +1783,7 @@ document.addEventListener('keydown', (ev) => {
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || $('kbd-modal').dataset.open === 'true' || !$('gate').hidden) return;
   if (ev.key === 't' || ev.key === 'T') { ev.preventDefault(); toggleTheme(); }
+  else if (ev.key === 'c' || ev.key === 'C') { if (hasCostModel(rawSnap)) { ev.preventDefault(); setCostMode(effectiveCostMode(rawSnap, ui.costMode) === 'razor' ? 'broker' : 'razor', true); } }
   else if (ev.key === '?') { ev.preventDefault(); openKbd(true); }
   else if (ev.key === '/') { const s = document.querySelector('[data-trade-search]'); if (s) { ev.preventDefault(); s.focus(); } }
   else if (ev.key === 'e' || ev.key === 'E') { if (ui.lastExportRows.length) { ev.preventDefault(); exportCsv(); } }
@@ -1758,6 +1843,27 @@ function renderBanner() {
 function render() {
   if (!snap) return;
   const r = route();
+  const mode = effectiveCostMode(rawSnap, ui.costMode);
+  const cm = rawSnap && rawSnap.cost_model;
+
+  const cc = $('cost-ctrl');
+  if (cc) {
+    cc.hidden = mode === 'none';
+    if (mode !== 'none') {
+      const lbl = $('cost-razor-lbl');
+      if (lbl && cm && cm.short_name) lbl.textContent = cm.short_name;
+      const bR = cc.querySelector('[data-cost-mode="razor"]');
+      const bB = cc.querySelector('[data-cost-mode="broker"]');
+      if (bR) {
+        bR.setAttribute('aria-pressed', String(mode === 'razor'));
+        bR.title = `${cm.name} MT5 costs applied across all accounts: £2.25/side (£4.50/lot RT) GBP · $3.50/side ($7.00/lot RT) USD on FX & spot gold (C)`;
+      }
+      if (bB) {
+        bB.setAttribute('aria-pressed', String(mode === 'broker'));
+        bB.title = 'Unadjusted terminal feed without modelled Razor commission (C)';
+      }
+    }
+  }
 
   put('since', `Since ${esc(snap.cutoff_label)}`);
   const tabsHtml = `<a class="tab" href="#overview" ${r === 'overview' ? 'aria-current="page"' : ''}>Overview</a>` + snap.accounts.map((a, i) => {
@@ -1772,11 +1878,21 @@ function render() {
   }
 
   put('foot-a', `Reporting starts ${esc(snap.cutoff_label)} (00:00 broker time). Local timezone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}. Terminals publish every 10 seconds.${Object.entries(snap.report.rates).map(([c, r]) => ` Overview totals are in ${esc(snap.report.currency)}; ${esc(snap.accounts.filter((a) => a.currency === c).map((a) => a.title).join(', '))} (${esc(c)}) converts at 1 ${esc(snap.report.currency)} = ${Number(r).toFixed(4)} ${esc(c)} while its account page stays in ${esc(c)}.`).join('')}${snap.report.unconverted.length ? ` Unconverted: ${esc(snap.accounts.filter((a) => snap.report.unconverted.includes(a.id)).map((a) => a.title).join(', '))}.` : ''} All percentages use a fixed 2,000 base per account (in account currency), with P&L as traded.`);
+  const fc = $('foot-cost');
+  if (fc) {
+    fc.hidden = mode === 'none';
+    if (mode !== 'none') {
+      const rateBits = [['GBP', '£2.25/side (£4.50/lot RT)'], ['USD', '$3.50/side ($7.00/lot RT)'], ['EUR', '€2.60/side (€5.20/lot RT)']]
+        .filter(([k]) => cm && cm.per_side_per_lot && cm.per_side_per_lot[k] != null)
+        .map(([, txt]) => txt).join(', ');
+      put('foot-cost', `${esc(cm.name)} (Raw) costs are applied across all accounts by default on zero-commission feeds: ${esc(rateBits || 'official MT5 Razor per-lot schedule')} on FX pairs and spot gold, combined with each terminal's recorded swaps and live bid/ask spreads. Closed trades, equity curves, drawdowns, win rates, profit factors, and breakdowns all reflect post-cost figures; open positions deduct estimated round-turn commission from floating P&L and equity. Accounts that already book terminal commission are never double-charged. Use the header toggle (or press C) to compare against the raw broker feed.`);
+    }
+  }
 
   if ($('view').dataset.route !== r) {
     $('view').dataset.route = r;
     $('view').innerHTML = r === 'overview' ? overviewShell() : accountShell();
-    for (const k of [...last.keys()]) if (!['since', 'tabs', 'foot-a'].includes(k)) last.delete(k);
+    for (const k of [...last.keys()]) if (!['since', 'tabs', 'foot-a', 'foot-cost'].includes(k)) last.delete(k);
     charts.clear();
     bindRouteControls(r);
   }
@@ -1897,11 +2013,13 @@ function bookRow(li, p, a, o) {
   const det = li.querySelector('.pos-detail');
   det.hidden = !isExp;
   if (isExp) {
+    const cmName = (a.cost_model && a.cost_model.short_name) || 'Pepperstone Raw';
     const items = [
       `<div><div class="dl">Opened</div><div class="dv">${esc(dtfFull.format(p.open))}</div></div>`,
       `<div><div class="dl">Ticket &amp; Tag</div><div class="dv mono">#${esc(p.id)} · ${esc(p.tag || '—')}</div></div>`,
       pl ? `<div><div class="dl">SL / Entry / TP</div><div class="dv mono">${esc(pl.text.stop || '—')} / ${esc(pl.text.entry)} / ${esc(pl.text.target || '—')}</div></div>` : '',
       nw ? `<div><div class="dl">Live Quote</div><div class="dv mono">${esc(nw.text)} (${pct(nw.pct)})</div></div>` : `<div><div class="dl">Live Quote</div><div class="dv dim">Not published</div></div>`,
+      p.model_commission ? `<div><div class="dl">Est. ${esc(cmName)}</div><div class="dv mono loss">${money(p.model_commission, a.currency, true)} <span class="dim">(feed ${money(p.broker_floating, a.currency, true)})</span></div></div>` : '',
       own ? `<div><div class="dl">Account (${esc(a.currency)})</div><div class="dv ${tone(p.floating)}">${money(p.floating, a.currency, true)}</div></div>` : '',
       o.multi ? `<div><div class="dl">Account</div><div class="dv"><a href="#${esc(a.id)}">Open ${esc(a.title)} →</a></div></div>` : '',
     ].filter(Boolean).join('');
@@ -2003,13 +2121,15 @@ function bindRouteControls(r) {
   if (exp) exp.addEventListener('click', exportCsv);
 }
 
-/* delegated clicks for board sort, filters, chart controls, drilldowns, spec disclosure */
+/* delegated clicks for cost basis, board sort, filters, chart controls, drilldowns, spec disclosure */
 document.addEventListener('click', (ev) => {
+  const cBtn = ev.target.closest('[data-cost-mode]');
+  if (cBtn) { setCostMode(cBtn.dataset.costMode, true); return; }
   const brdSort = ev.target.closest('[data-board-sort]');
   if (brdSort) {
     const col = brdSort.dataset.boardSort;
     if (ui.boardSort === col) ui.boardDir = -ui.boardDir;
-    else { ui.boardSort = col; ui.boardDir = col === 'name' ? 1 : -1; }
+    else { ui.boardSort = col; ui.boardDir = (col === 'name' || col === 'costs') ? 1 : -1; }
     render(); return;
   }
   const bSort = ev.target.closest('[data-book-sort]');
@@ -2042,7 +2162,7 @@ document.addEventListener('click', (ev) => {
   if (thSort) {
     const st = route() === 'overview' ? ui.ovTrade : ui.acTrade;
     const col = thSort.dataset.sort;
-    if (st.sort === col) st.dir = -st.dir; else { st.sort = col; st.dir = col === 'symbol' || col === 'acct' ? 1 : -1; }
+    if (st.sort === col) st.dir = -st.dir; else { st.sort = col; st.dir = (col === 'symbol' || col === 'acct' || col === 'costs') ? 1 : -1; }
     render(); return;
   }
   const more = ev.target.closest('[data-trade-more]');
@@ -2172,13 +2292,22 @@ function renderOverview() {
   const runningCnt = snap.accounts.filter((a) => accountState(a).cls === 'ok').length;
   const F = bookTotal(ok, rep);
   const liveEqPct = tm.base > 0 ? (tm.equity - tm.base) / tm.base * 100 : null;
+  const mode = effectiveCostMode(rawSnap, ui.costMode);
+  const cm = rawSnap && rawSnap.cost_model;
+  const cmLbl = (cm && cm.short_name) || 'Pepperstone Raw';
+  const razorTot = rawSnap && rawSnap.report && rawSnap.report.totals ? rawSnap.report.totals : T;
+  const costNote = mode === 'razor'
+    ? `<span class="cost-pill" title="${esc(cm.name)} MT5 costs applied on FX &amp; gold (£2.25/side GBP · $3.50/side USD) plus broker swaps. Closed Razor comm ${esc(money(T.model_commission, R, true))}${T.open_model_commission ? ` · Open est. ${esc(money(T.open_model_commission, R, true))}` : ''}${T.broker_costs ? ` · Swaps/fees ${esc(money(T.broker_costs, R, true))}` : ''}">${esc(cmLbl)} · <b class="mono">${money(T.total_costs, R, true)}</b> closed${T.open_model_commission ? ` · ${money(T.open_model_commission, R, true)} open` : ''}</span>`
+    : mode === 'broker'
+    ? `<span class="cost-pill warn">Broker feed · excl. ${esc(cmLbl)} ${money(razorTot.model_commission, R, true)}</span>`
+    : '<span>Realized, net of costs</span>';
 
   const n = inTotal.length, cutoff = esc(snap.cutoff_label);
   const winRatio = trades ? wins / trades * 100 : 0;
   put('sum', `<div>
       <div class="sum-top"><span>Net P&amp;L · ${n === snap.accounts.length ? pl(n, 'account', 'accounts') : `${n} of ${snap.accounts.length} accounts`} · since ${cutoff}</span></div>
       <div class="sum-v"><span class="big ${tone(T.net)}">${money(T.net, R, true)}</span>${tm.returnPct != null ? `<span class="delta-pill ${tone(tm.returnPct)}">${pct(tm.returnPct)}</span>` : ''}</div>
-      <div class="sum-sub"><span>Base <b>${money(tm.base, R)}</b> (2,000 / account)</span><span>Realized, net of costs</span></div>
+      <div class="sum-sub"><span>Base <b>${money(tm.base, R)}</b> (2,000 / account)</span>${costNote}</div>
     </div>
     <dl class="sum-stats">
       <div><dt>Live equity</dt><dd>${money(tm.equity, R)}</dd><dd class="s ${tone(liveEqPct)}">${liveEqPct != null ? `${pct(liveEqPct)} incl. open` : '—'}</dd></div>
@@ -2192,14 +2321,16 @@ function renderOverview() {
     const active = ui.boardSort === col;
     return `<button class="brd-sort${right ? ' r' : ''}" type="button" data-board-sort="${col}" aria-sort="${active ? (ui.boardDir > 0 ? 'ascending' : 'descending') : 'none'}">${lbl}<span class="s-ico">${active ? (ui.boardDir > 0 ? '↑' : '↓') : '↕'}</span></button>`;
   };
-  put('board-hd', `${bHdBtn('name', 'Account', false)}${bHdBtn('ret', 'Return')}${bHdBtn('net', 'Net P&L')}${bHdBtn('open', 'Open')}${bHdBtn('dd', 'Max DD')}${bHdBtn('win', 'Win rate')}${bHdBtn('pf', 'PF')}<span>Equity</span>`);
+  put('board-hd', `${bHdBtn('name', 'Account', false)}${bHdBtn('ret', 'Return')}${bHdBtn('net', 'Net P&L')}${bHdBtn('costs', 'Costs')}${bHdBtn('open', 'Open')}${bHdBtn('dd', 'Max DD')}${bHdBtn('win', 'Win rate')}${bHdBtn('pf', 'PF')}<span>Equity</span>`);
 
   const metricFor = (a) => {
     if (a.error) return null;
     const b = bz(a);
+    const totalCosts = a.rep && a.rep.total_costs != null ? a.rep.total_costs : (a.stats.commission + a.stats.swap + a.stats.fee);
     return {
       ret: b.returnPct ?? -Infinity,
       net: a.rep ? a.rep.net : a.stats.net,
+      costs: totalCosts,
       open: a.open.length ? (a.rep ? a.rep.floating : a.floating) : 0,
       dd: a.equity_dd && b.eqDdPct != null ? b.eqDdPct : 0,
       win: a.stats.win_rate ?? -1,
@@ -2217,20 +2348,23 @@ function renderOverview() {
   });
   const maxNet = Math.max(1, ...ok.map((a) => Math.abs(a.rep ? a.rep.net : a.stats.net)));
   put('board-t', 'Accounts');
-  put('board-meta', `${pl(trades, 'closed trade', 'closed trades')} · ${esc(R)}`);
+  put('board-meta', `${pl(trades, 'closed trade', 'closed trades')} · ${esc(R)}${mode === 'razor' ? ` · ${esc(cmLbl)} (${money(T.total_costs, R, true)})` : mode === 'broker' ? ' · Broker feed' : ''}`);
   put('board', rows.map(({ a, i }) => {
     const c = SERIES[i % SERIES.length], st = accountState(a);
     const name = `<div class="brd-name"><i></i><b>${esc(a.title)}</b><small>••${esc(a.login_tail)}</small><span class="st ${st.cls}" title="${esc(st.text)}"></span></div>`;
     if (a.error) return `<li><a class="brd-row" href="#${esc(a.id)}" style="--c:${c}"><div class="brd-acct">${name}<div class="brd-ea bad">Cannot be read</div></div><div class="brd-err">${esc(a.error)}</div></a></li>`;
     const s = a.stats, b = bz(a), conv = a.rep && a.rep.converted, R2 = a.rep ? R : a.currency;
     const net = a.rep ? a.rep.net : s.net, fl = a.rep ? a.rep.floating : a.floating;
+    const costsVal = a.rep && a.rep.total_costs != null ? a.rep.total_costs : (s.commission + s.swap + s.fee);
     const sub = st.cls === 'ok' ? `${esc(a.ea.name)} ${esc(a.ea.build)} · ${esc(a.ea.preset)} · ${esc(a.ea.chart)}` : esc(st.text);
     const own = conv ? ` title="${esc(money(s.net, a.currency, true))} in ${esc(a.currency)}"` : '';
+    const costTitle = acctCostTip(a, mode, money);
     const meterW = Math.max(6, Math.round(Math.abs(net) / maxNet * 100));
-    return `<li><a class="brd-row" href="#${esc(a.id)}" style="--c:${c}" aria-label="${esc(a.title)}: return ${esc(pct(b.returnPct))}, net ${esc(money(net, R2, true))}">
+    return `<li><a class="brd-row" href="#${esc(a.id)}" style="--c:${c}" aria-label="${esc(a.title)}: return ${esc(pct(b.returnPct))}, net ${esc(money(net, R2, true))}, costs ${esc(money(costsVal, R2, true))}">
       <div class="brd-acct">${name}<div class="brd-ea${st.cls === 'ok' ? '' : ' bad'}" title="${sub}">${sub}</div></div>
       <div class="r" data-l="Return"><div class="brd-v lead ${tone(b.returnPct)}">${pct(b.returnPct, true, 1)}</div></div>
       <div class="r" data-l="Net P&amp;L"><div class="brd-v ${tone(net)}"${own}>${money(net, R2, true)}</div><span class="brd-meter"><i style="width:${meterW}%;${net < 0 ? 'background:var(--loss)' : ''}"></i></span></div>
+      <div class="r" data-l="Costs" title="${esc(costTitle)}"><div class="brd-v ${costsVal < 0 ? 'loss' : costsVal > 0 ? 'gain' : 'dim'}">${costsVal ? money(costsVal, R2, true) : '—'}</div><div class="brd-s">${ratio(s.lots)} lots</div></div>
       <div class="r" data-l="Open"><div class="brd-v ${tone(fl)}">${a.open.length ? money(fl, R2, true) : '—'}</div><div class="brd-s">${a.open.length ? `${a.open.length} open` : a.status.pending ? `${a.status.pending} resting` : 'flat'}</div></div>
       <div class="r" data-l="Max DD"><div class="brd-v">${a.equity_dd && b.eqDdPct != null ? pct(b.eqDdPct, false) : '0.00%'}</div></div>
       <div class="r" data-l="Win rate"><div class="brd-v">${s.win_rate == null ? '—' : pct(s.win_rate, false, 0)}</div><div class="brd-s">${s.wins}W · ${s.losses}L</div></div>
@@ -2247,7 +2381,7 @@ function renderOverview() {
   const restingChips = restingAccounts.map((a) => `<span class="rest-chip" style="--c:${SERIES[snap.accounts.indexOf(a) % SERIES.length]}"><i></i>${esc(a.title)} <b>${a.status.pending}</b></span>`).join('');
   $('book-sec').hidden = !openCnt && !pending;
   put('book-t', 'Open positions');
-  put('book-meta', openCnt ? `${openCnt} open${allIn ? ` · <b class="${tone(F)}">${money(F, R, true)}</b>` : ''}` : `Flat · ${pl(pending, 'resting order', 'resting orders')}`);
+  put('book-meta', openCnt ? `${openCnt} open${allIn ? ` · <b class="${tone(F)}">${money(F, R, true)}</b>` : ''}${mode === 'razor' && T.open_model_commission ? ` · incl. ${money(T.open_model_commission, R, true)} ${esc(cmLbl)}` : ''}` : `Flat · ${pl(pending, 'resting order', 'resting orders')}`);
   put('book-act', pending ? `<div class="rest-inline"><span class="dim" style="font-size:11.5px">Resting:</span>${restingChips}</div>` : '');
   renderBookControls(holding, true);
 
@@ -2267,7 +2401,7 @@ function renderOverview() {
   /* equity curves */
   const byRet = ok.map((a) => ({ a, r: bz(a).equityPct(a.equity) })).sort((x, y) => y.r - x.r);
   put('idx-t', 'Equity curves');
-  put('idx-meta', `Incl. open${byRet.length > 1 ? ` · ${esc(byRet[0].a.title)} leads at <b class="${tone(byRet[0].r)}">${pct(byRet[0].r)}</b>` : ''}`);
+  put('idx-meta', `Incl. open${mode === 'razor' ? ` · net of ${esc(cmLbl)}` : mode === 'broker' ? ' · broker feed' : ''}${byRet.length > 1 ? ` · ${esc(byRet[0].a.title)} leads at <b class="${tone(byRet[0].r)}">${pct(byRet[0].r)}</b>` : ''}`);
   const allTimes = ok.flatMap((a) => a.curve.length ? [a.curve[0][0], a.curve[a.curve.length - 1][0]] : []);
   renderRangeCtrl('idx-range', allTimes.length >= 2 ? Math.max(...allTimes) - Math.min(...allTimes) : 0);
 
@@ -2285,7 +2419,11 @@ function renderOverview() {
 
   /* closed trades */
   put('latest-t', 'Closed trades');
-  const all = ok.flatMap((a) => a.trades.map((t) => ({ ...t, acct: a, i: snap.accounts.indexOf(a), netR: t.net_rep != null ? t.net_rep : t.net })));
+  const all = ok.flatMap((a) => a.trades.map((t) => ({
+    ...t, acct: a, i: snap.accounts.indexOf(a),
+    netR: t.net_rep != null ? t.net_rep : t.net,
+    costsR: t.costs_rep != null ? t.costs_rep : t.costs,
+  })));
   const st = ui.ovTrade;
   if (st.acct !== 'all' && !ok.some((a) => a.id === st.acct)) st.acct = 'all';
 
@@ -2305,40 +2443,55 @@ function renderOverview() {
     else if (k === 'acct') d = a.acct.title.localeCompare(b.acct.title);
     else if (k === 'lots') d = Number(a.lots) - Number(b.lots);
     else if (k === 'hold_s') d = (a.hold_s || 0) - (b.hold_s || 0);
+    else if (k === 'costs') d = (a.costsR || 0) - (b.costsR || 0);
     else if (k === 'net') d = a.netR - b.netR;
     else d = a.close - b.close;
     return (d || (b.close - a.close)) * st.dir;
   };
   filt.sort(cmp);
 
-  ui.lastExportName = `ea-forward-desk-trades-${new Date().toISOString().slice(0, 10)}.csv`;
+  const basisSlug = mode === 'razor' ? (cm && cm.id ? cm.id : 'pepperstone_razor') : 'broker_feed';
+  ui.lastExportName = `ea-forward-desk-trades-${basisSlug}-${new Date().toISOString().slice(0, 10)}.csv`;
   ui.lastExportRows = filt.map((t) => ({
     closed_utc: new Date(t.close).toISOString(), account: t.acct.title, symbol: t.symbol, side: t.side,
     lots: t.lots, engine: t.engine, exit: EXIT[t.exit] || t.exit, held_seconds: t.hold_s,
-    net_report_ccy: t.net_rep != null ? t.net_rep : '', report_ccy: R, net_account_ccy: t.net, account_ccy: t.acct.currency,
+    costs_report_ccy: t.costs_rep != null ? t.costs_rep : '',
+    model_commission_report_ccy: t.model_commission_rep != null ? t.model_commission_rep : '',
+    net_report_ccy: t.net_rep != null ? t.net_rep : '', report_ccy: R,
+    broker_costs_account_ccy: t.broker_costs != null ? t.broker_costs : '',
+    model_commission_account_ccy: t.model_commission != null ? t.model_commission : '',
+    costs_account_ccy: t.costs, net_account_ccy: t.net, account_ccy: t.acct.currency, cost_basis: basisSlug,
   }));
 
   const maxAbs = Math.max(...filt.map((t) => Math.abs(t.netR)), 1);
   const shown = filt.slice(0, st.limit);
   const filtSum = filt.reduce((s, t) => s + (t.net_rep != null ? t.net_rep : 0), 0);
+  const filtCosts = filt.reduce((s, t) => s + (t.costs_rep != null ? t.costs_rep : 0), 0);
   const thS = (col, lbl, cls = '') => {
     const active = st.sort === col;
     return `<th class="${cls} sort" data-sort="${col}" aria-sort="${active ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'}">${lbl}<span class="s-ico">${active ? (st.dir > 0 ? '↑' : '↓') : '↕'}</span></th>`;
   };
 
-  put('latest-meta', all.length ? `${wins}W / ${losses}L · ${esc(R)}` : `none since ${cutoff}`);
+  put('latest-meta', all.length ? `${wins}W / ${losses}L · ${esc(R)}${mode === 'razor' ? ` · ${esc(cmLbl)}` : ''}` : `none since ${cutoff}`);
   put('latest', !all.length ? `<div class="empty">No closed trades since ${esc(snap.cutoff_label)}.</div>`
     : !filt.length ? '<div class="empty">No closed trades match this filter.</div>'
-    : `<div class="tbl tbl-desktop"><table><thead><tr>${thS('close', 'Closed')}${thS('acct', 'Account')}${thS('symbol', 'Symbol')}<th>Side</th>${thS('lots', 'Lots', 'r')}<th>Engine</th><th>Exit</th>${thS('hold_s', 'Held', 'r')}${thS('net', 'Net', 'r')}</tr></thead><tbody>${shown.map((t) => {
+    : `<div class="tbl tbl-desktop"><table><thead><tr>${thS('close', 'Closed')}${thS('acct', 'Account')}${thS('symbol', 'Symbol')}<th>Side</th>${thS('lots', 'Lots', 'r')}<th>Engine</th><th>Exit</th>${thS('hold_s', 'Held', 'r')}${thS('costs', 'Costs', 'r')}${thS('net', 'Net', 'r')}</tr></thead><tbody>${shown.map((t) => {
         const w = Math.max(3, Math.round(Math.abs(t.netR) / maxAbs * 44));
-        return `<tr><td class="m">${when(t.close)}</td><td><span class="who" style="--c:${SERIES[t.i % SERIES.length]}"><i></i>${esc(t.acct.title)}</span></td><td class="sym">${esc(t.symbol)}</td><td><span class="side-badge ${esc(t.side)}">${esc(t.side)}</span></td><td class="r m">${esc(t.lots)}</td><td>${esc(t.engine)}</td><td><span class="exit-tag">${esc(EXIT[t.exit] || t.exit)}</span></td><td class="r m">${dur(t.hold_s)}</td><td class="r ${tone(t.net)}"${t.net_rep != null && t.acct.currency !== R ? ` title="${esc(money(t.net, t.acct.currency, true))} in ${esc(t.acct.currency)}"` : ''}><span class="net-bar-wrap"><span class="net-bar ${tone(t.net)}" style="width:${w}px"></span><b>${t.net_rep != null ? money(t.net_rep, R, true) : money(t.net, t.acct.currency, true)}</b></span></td></tr>`;
+        const cShown = t.costs_rep != null ? t.costs_rep : t.costs;
+        const cCcy = t.costs_rep != null ? R : t.acct.currency;
+        const cTip = tradeCostTip(t, t.acct.currency, cm && cm.name, money);
+        return `<tr><td class="m">${when(t.close)}</td><td><span class="who" style="--c:${SERIES[t.i % SERIES.length]}"><i></i>${esc(t.acct.title)}</span></td><td class="sym">${esc(t.symbol)}</td><td><span class="side-badge ${esc(t.side)}">${esc(t.side)}</span></td><td class="r m">${esc(t.lots)}</td><td>${esc(t.engine)}</td><td><span class="exit-tag">${esc(EXIT[t.exit] || t.exit)}</span></td><td class="r m">${dur(t.hold_s)}</td><td class="r m ${cShown < 0 ? 'loss' : cShown > 0 ? 'gain' : 'dim'}" title="${esc(cTip)}">${cShown ? money(cShown, cCcy, true) : '—'}</td><td class="r ${tone(t.net)}"${t.net_rep != null && t.acct.currency !== R ? ` title="${esc(money(t.net, t.acct.currency, true))} in ${esc(t.acct.currency)}"` : ''}><span class="net-bar-wrap"><span class="net-bar ${tone(t.net)}" style="width:${w}px"></span><b>${t.net_rep != null ? money(t.net_rep, R, true) : money(t.net, t.acct.currency, true)}</b></span></td></tr>`;
       }).join('')}</tbody></table></div>`
-    + `<div class="m-trades">${shown.map((t) => `<article class="m-trade">
+    + `<div class="m-trades">${shown.map((t) => {
+        const cShown = t.costs_rep != null ? t.costs_rep : t.costs;
+        const cCcy = t.costs_rep != null ? R : t.acct.currency;
+        return `<article class="m-trade">
         <div class="m-tr-top"><div class="m-tr-id"><span class="m-tr-sym">${esc(t.symbol)}</span><span class="side-badge ${esc(t.side)}">${esc(t.side)}</span><span class="exit-tag">${esc(EXIT[t.exit] || t.exit)}</span></div><div class="m-tr-net ${tone(t.net)}">${t.net_rep != null ? money(t.net_rep, R, true) : money(t.net, t.acct.currency, true)}</div></div>
-        <div class="m-tr-meta"><span class="who" style="--c:${SERIES[t.i % SERIES.length]}"><i></i>${esc(t.acct.title)}</span>${t.engine.toLowerCase() !== t.acct.title.toLowerCase() ? `<span>${esc(t.engine)}</span>` : ''}</div>
+        <div class="m-tr-meta"><span class="who" style="--c:${SERIES[t.i % SERIES.length]}"><i></i>${esc(t.acct.title)}</span>${t.engine.toLowerCase() !== t.acct.title.toLowerCase() ? `<span>${esc(t.engine)}</span>` : ''}${cShown ? `<span class="${cShown < 0 ? 'loss' : ''}">Costs ${money(cShown, cCcy, true)}</span>` : ''}</div>
         <div class="m-tr-sub"><span>${esc(t.lots)} lots</span><span>${dur(t.hold_s)}</span><span>${esc(dtf.format(t.close))}</span></div>
-      </article>`).join('')}</div>`
-    + `<div class="tbl-foot"><span>Showing <b>${shown.length}</b> of <b>${filt.length}</b> · Filtered net <b class="${tone(filtSum)}">${money(filtSum, R, true)}</b></span>${filt.length > st.page ? `<button class="show-more" type="button" data-trade-more>${st.limit > st.page ? 'Show fewer' : `Show all ${filt.length}`}</button>` : ''}</div>`);
+      </article>`;
+      }).join('')}</div>`
+    + `<div class="tbl-foot"><span>Showing <b>${shown.length}</b> of <b>${filt.length}</b> · Filtered net <b class="${tone(filtSum)}">${money(filtSum, R, true)}</b>${filtCosts ? ` · Costs <b class="${filtCosts < 0 ? 'loss' : ''}">${money(filtCosts, R, true)}</b>` : ''}</span>${filt.length > st.page ? `<button class="show-more" type="button" data-trade-more>${st.limit > st.page ? 'Show fewer' : `Show all ${filt.length}`}</button>` : ''}</div>`);
 
   /* changes & notes */
   const logEntries = logFor(snap.log, null);
@@ -2368,10 +2521,11 @@ const accountShell = () => `
 function groupTable(rows, ccy, label, kind) {
   if (!rows.length) return '<div class="empty">No closed trades yet.</div>';
   const maxAbs = Math.max(...rows.map((g) => Math.abs(g.net)), 1);
-  return `<table><thead><tr><th>${label}</th><th class="r">Trades</th><th class="r">Win</th><th class="r">PF</th><th class="r">Net</th></tr></thead><tbody>${rows.map((g) => {
+  return `<table><thead><tr><th>${label}</th><th class="r">Trades</th><th class="r">Win</th><th class="r">PF</th><th class="r">Costs</th><th class="r">Net</th></tr></thead><tbody>${rows.map((g) => {
     const w = Math.max(3, Math.round(Math.abs(g.net) / maxAbs * 42));
     const active = ui.acTrade[kind] === g.name;
-    return `<tr class="clickable" data-drill-kind="${kind}" data-drill-val="${esc(g.name)}"${active ? ' style="background:var(--accent-soft)"' : ''} title="Filter ledger by ${esc(g.name)}"><td class="sym">${esc(g.name)}</td><td class="r m">${g.trades}</td><td class="r m">${pct(g.win_rate, false, 0)}</td><td class="r m">${ratio(g.profit_factor)}</td><td class="r ${tone(g.net)}"><span class="net-bar-wrap"><span class="net-bar ${tone(g.net)}" style="width:${w}px"></span><b>${money(g.net, ccy, true)}</b></span></td></tr>`;
+    const cost = (g.commission || 0) + (g.swap || 0) + (g.fee || 0);
+    return `<tr class="clickable" data-drill-kind="${kind}" data-drill-val="${esc(g.name)}"${active ? ' style="background:var(--accent-soft)"' : ''} title="Filter ledger by ${esc(g.name)}"><td class="sym">${esc(g.name)}</td><td class="r m">${g.trades}</td><td class="r m">${pct(g.win_rate, false, 0)}</td><td class="r m">${ratio(g.profit_factor)}</td><td class="r m ${cost < 0 ? 'loss' : cost > 0 ? 'gain' : 'dim'}">${cost ? money(cost, ccy, true) : '—'}</td><td class="r ${tone(g.net)}"><span class="net-bar-wrap"><span class="net-bar ${tone(g.net)}" style="width:${w}px"></span><b>${money(g.net, ccy, true)}</b></span></td></tr>`;
   }).join('')}</tbody></table>`;
 }
 
@@ -2383,11 +2537,20 @@ function renderAccount(a, i) {
     return;
   }
   const s = a.stats, ccy = a.currency, m = (v, sg) => money(v, ccy, sg), base = bz(a);
+  const mode = effectiveCostMode(rawSnap, ui.costMode);
+  const cm = a.cost_model;
+  const cmLbl = (cm && cm.short_name) || (rawSnap && rawSnap.cost_model && rawSnap.cost_model.short_name) || 'Pepperstone Raw';
+  const totalClosedCosts = s.commission + s.swap + s.fee;
   const brokerDay = new Date(serverNow() + a.status.offset_h * 3600e3).toISOString().slice(0, 10);
   const today = a.daily.find((d) => d.day === brokerDay) || { net: 0, trades: 0 };
   const onEng = a.ea.engines.filter((e) => e.enabled), offEng = a.ea.engines.filter((e) => !e.enabled);
   const entries = logFor(snap.log, a.id), vers = a.ea.versions || [], prev = vers.length > 1 ? vers[vers.length - 2] : null;
   const wr = s.win_rate != null ? s.win_rate : 0;
+  const acCostChip = mode === 'razor' && cm && cm.applied
+    ? `<span class="cost-pill" title="${esc(acctCostTip(a, mode, money))}">${esc(cmLbl)} · <b class="mono">${m(cm.closed_commission, true)}</b>${cm.open_commission ? ` · ${m(cm.open_commission, true)} open` : ''}</span>`
+    : mode === 'broker' && cm && cm.applied
+    ? `<span class="cost-pill warn">Broker feed · excl. ${esc(cmLbl)} ${m(cm.closed_commission, true)}</span>`
+    : '';
 
   /* compact telemetry header (mirrors Overview structure) */
   put('ac-sum', `<div>
@@ -2409,6 +2572,7 @@ function renderAccount(a, i) {
         <span>Base <b>${m(base.base)}</b></span>
         <span>Balance <b>${m(base.bal(a.balance))}</b></span>
         <span>Equity <b>${m(base.bal(a.equity))}</b></span>
+        ${acCostChip}
         ${a.rep && a.rep.converted ? `<span>In ${esc(snap.report.currency)} <b class="${tone(a.rep.net)}">${money(a.rep.net, snap.report.currency, true)}</b> (1 ${esc(snap.report.currency)} = ${Number(snap.report.rates[ccy]).toFixed(4)} ${esc(ccy)})</span>` : ''}
       </div>
     </div>
@@ -2439,6 +2603,7 @@ function renderAccount(a, i) {
           <dt>Preset</dt><dd><b>${esc(a.ea.preset)}</b> <span class="sha">${esc(a.ea.set_sha)}</span>${a.ea.set_overrides ? ` · ${a.ea.set_overrides} override(s)` : ''}</dd>
           <dt>Terminal</dt><dd>${esc(a.ea.chart)} · ${esc(a.terminal)}</dd>
           <dt>Account</dt><dd>${esc(ccy)} · 1:${a.leverage} · ${esc(a.mode)}${a.hedging ? ' · hedging' : ''}${a.ea.demo_only ? ' · demo-locked' : ''}</dd>
+          ${cm && cm.applied ? `<dt>Cost model</dt><dd><b>${esc(cm.name)}</b> · ${esc(costRateText(cm, money))} · ${mode === 'razor' ? `${m(cm.closed_commission, true)} closed${cm.open_commission ? `, ${m(cm.open_commission, true)} open` : ''}` : 'currently hidden (Broker feed)'}</dd>` : ''}
           <dt>Started</dt><dd>${when(a.ea.started_utc_ms)}${prev ? ` · <a href="#ver-sec" data-jump="ver-sec">${esc(`${prev.name} ${prev.build}`.trim())} prior</a>` : ''}</dd>
         </dl>
       </div>
@@ -2455,7 +2620,7 @@ function renderAccount(a, i) {
   const nOpen = a.open.length, rest = a.status.pending;
   $('book-sec').hidden = !nOpen && !rest;
   put('book-t', 'Open positions');
-  put('book-meta', nOpen ? `${nOpen} open · <b class="${tone(a.floating)}">${m(a.floating, true)}</b>` : `Flat · ${pl(rest, 'resting order', 'resting orders')}`);
+  put('book-meta', nOpen ? `${nOpen} open · <b class="${tone(a.floating)}">${m(a.floating, true)}</b>${mode === 'razor' && cm && cm.open_commission ? ` · incl. ${m(cm.open_commission, true)} ${esc(cmLbl)}` : ''}` : `Flat · ${pl(rest, 'resting order', 'resting orders')}`);
   put('book-act', nOpen && rest ? `<span class="rest-chip" style="--c:${c}"><i></i><b>${rest}</b> resting</span>` : '');
   renderBookControls(nOpen ? [a] : [], false);
   renderBook(nOpen ? [{ a, rows: sortOpenRows(a.open), equity: base.bal(a.equity) }] : [], { multi: false, convert: false, ccy,
@@ -2464,7 +2629,7 @@ function renderAccount(a, i) {
 
   /* equity & balance curve */
   put('eq-t', 'Equity &amp; balance');
-  put('eq-meta', `${esc(ccy)} on ${m(base.base)} base`);
+  put('eq-meta', `${esc(ccy)} on ${m(base.base)} base${mode === 'razor' ? ` · net of ${esc(cmLbl)}` : mode === 'broker' ? ' · broker feed' : ''}`);
   put('eq-legend', `<span class="leg-static" style="--c:${c}"><i></i>Equity <b>${m(base.bal(a.equity))}</b></span><span class="leg-static" style="--c:var(--fg-3)"><i class="dash"></i>Balance <b>${m(base.bal(a.balance))}</b></span>`);
   renderRangeCtrl('eq-range', a.curve.length >= 2 ? a.curve[a.curve.length - 1][0] - a.curve[0][0] : 0);
   const cPts = filterCurve(a.curve);
@@ -2475,20 +2640,23 @@ function renderAccount(a, i) {
 
   /* unified 12-metric performance grid */
   put('perf-t', 'Performance');
-  put('perf-meta', `${pl(s.trades, 'closed trade', 'closed trades')} · ${esc(ccy)}${s.trades && s.trades < 30 ? ' · small sample' : ''}`);
+  put('perf-meta', `${pl(s.trades, 'closed trade', 'closed trades')} · ${esc(ccy)}${mode === 'razor' ? ` · ${esc(cmLbl)}` : ''}${s.trades && s.trades < 30 ? ' · small sample' : ''}`);
   const mc = (l, v, sub = '', cls = '') => `<div class="m-cell"><div class="l">${l}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
+  const costSub = mode === 'razor' && cm && cm.applied
+    ? `Razor ${m(cm.closed_commission, true)}${s.swap ? ` · swap ${m(s.swap, true)}` : ` · ${m(cm.round_turn_per_lot, false)}/lot RT`}`
+    : `comm ${m(s.commission, true)} · swap ${m(s.swap, true)}`;
   put('metrics', [
     mc('Expectancy', m(s.expectancy, true), 'avg net / trade', tone(s.expectancy)),
     mc('Profit factor', ratio(s.profit_factor), s.profit_factor == null ? 'no losses yet' : `${m(s.gross_profit)} / ${m(s.gross_loss)}`),
     mc('Avg win', m(s.avg_win), s.payoff == null ? 'payoff —' : `payoff ${ratio(s.payoff)}`, s.avg_win ? 'gain' : ''),
     mc('Avg loss', s.avg_loss == null ? '—' : m(-s.avg_loss), s.losses ? pl(s.losses, 'loss', 'losses') : 'none yet', s.avg_loss ? 'loss' : ''),
-    mc('Best trade', m(s.best, true), '', tone(s.best)),
-    mc('Worst trade', m(s.worst, true), '', tone(s.worst)),
+    mc('Best trade', m(s.best, true), `max win streak ${s.max_consec_wins}W`, tone(s.best)),
+    mc('Worst trade', m(s.worst, true), `max loss streak ${s.max_consec_losses}L`, tone(s.worst)),
     mc('Closed-trade DD', s.max_dd ? (base.closedDdPct == null ? '—' : pct(-base.closedDdPct)) : '0.00%', `${m(s.max_dd)}${s.recovery == null ? '' : ` · rec ${ratio(s.recovery)}`}`, s.max_dd ? 'loss' : ''),
     mc('Avg hold', dur(s.avg_hold_s), `${ratio(s.lots)} lots total`),
     mc('Long side', m(s.long.net, true), `${s.long.wins}/${s.long.n} won`, tone(s.long.net)),
     mc('Short side', m(s.short.net, true), `${s.short.wins}/${s.short.n} won`, tone(s.short.net)),
-    mc('Streaks &amp; costs', `${s.max_consec_wins}W · ${s.max_consec_losses}L`, `costs ${m(s.commission + s.swap + s.fee, true)}`),
+    mc('Trading costs', totalClosedCosts ? m(totalClosedCosts, true) : m(0), costSub, totalClosedCosts < 0 ? 'loss' : totalClosedCosts > 0 ? 'gain' : ''),
     mc('Ledger check', `<span class="check-badge${a.reconciled ? '' : ' bad'}">${a.reconciled ? '✓ Matches' : 'Differs'}</span>`, a.reconciled ? 'base + net = balance' : 'check banner'),
   ].join(''));
 
@@ -2528,42 +2696,48 @@ function renderAccount(a, i) {
     if (k === 'symbol') d = x.symbol.localeCompare(y.symbol);
     else if (k === 'lots') d = Number(x.lots) - Number(y.lots);
     else if (k === 'hold_s') d = (x.hold_s || 0) - (y.hold_s || 0);
+    else if (k === 'costs') d = (x.costs || 0) - (y.costs || 0);
     else if (k === 'net') d = x.net - y.net;
     else if (k === 'balance') d = x.balance - y.balance;
     else d = x.close - y.close;
     return (d || (y.close - x.close)) * st.dir;
   });
 
-  ui.lastExportName = `ea-forward-desk-${a.id}-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+  const basisSlug = mode === 'razor' ? ((rawSnap && rawSnap.cost_model && rawSnap.cost_model.id) || 'pepperstone_razor') : 'broker_feed';
+  ui.lastExportName = `ea-forward-desk-${a.id}-ledger-${basisSlug}-${new Date().toISOString().slice(0, 10)}.csv`;
   ui.lastExportRows = filt.map((t) => ({
     closed_utc: new Date(t.close).toISOString(), symbol: t.symbol, side: t.side, lots: t.lots,
     entry: t.open_price, exit_price: t.close_price, held_seconds: t.hold_s,
     exit_reason: EXIT[t.exit] || t.exit, engine: t.engine, tag: t.tag || '',
-    costs: t.costs, net: t.net, balance: base.bal(t.balance), currency: ccy,
+    broker_costs: t.broker_costs != null ? t.broker_costs : '',
+    model_commission: t.model_commission != null ? t.model_commission : '',
+    costs: t.costs, net: t.net, balance: base.bal(t.balance), currency: ccy, cost_basis: basisSlug,
   }));
 
   const maxAbs = Math.max(...filt.map((t) => Math.abs(t.net)), 1);
   const shown = filt.slice(0, st.limit);
   const filtSum = filt.reduce((acc, t) => acc + t.net, 0);
+  const filtCosts = filt.reduce((acc, t) => acc + (t.costs || 0), 0);
   const thS = (col, lbl, cls = '') => {
     const active = st.sort === col;
     return `<th class="${cls} sort" data-sort="${col}" aria-sort="${active ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'}">${lbl}<span class="s-ico">${active ? (st.dir > 0 ? '↑' : '↓') : '↕'}</span></th>`;
   };
 
   put('ledger-t', 'Trade ledger');
-  put('ledger-meta', `${pl(rows.length, 'closed trade', 'closed trades')} · ${esc(ccy)}`);
+  put('ledger-meta', `${pl(rows.length, 'closed trade', 'closed trades')} · ${esc(ccy)}${mode === 'razor' ? ` · ${esc(cmLbl)}` : ''}`);
   put('ledger', !rows.length ? `<div class="empty">No closed trades since ${esc(snap.cutoff_label)}.</div>`
     : !filt.length ? '<div class="empty">No closed trades match this filter.</div>'
-    : `<div class="tbl tbl-desktop"><table><thead><tr>${thS('close', 'Closed')}${thS('symbol', 'Symbol')}<th>Side</th>${thS('lots', 'Lots', 'r')}<th class="r">Entry</th><th class="r">Exit</th>${thS('hold_s', 'Held', 'r')}<th>Reason</th><th>Engine</th><th class="r">Costs</th>${thS('net', 'Net', 'r')}${thS('balance', 'Balance', 'r')}</tr></thead><tbody>${shown.map((t) => {
+    : `<div class="tbl tbl-desktop"><table><thead><tr>${thS('close', 'Closed')}${thS('symbol', 'Symbol')}<th>Side</th>${thS('lots', 'Lots', 'r')}<th class="r">Entry</th><th class="r">Exit</th>${thS('hold_s', 'Held', 'r')}<th>Reason</th><th>Engine</th>${thS('costs', 'Costs', 'r')}${thS('net', 'Net', 'r')}${thS('balance', 'Balance', 'r')}</tr></thead><tbody>${shown.map((t) => {
         const w = Math.max(3, Math.round(Math.abs(t.net) / maxAbs * 42));
-        return `<tr><td class="m">${when(t.close)}</td><td class="sym">${esc(t.symbol)}</td><td><span class="side-badge ${esc(t.side)}">${esc(t.side)}</span></td><td class="r m">${esc(t.lots)}</td><td class="r m">${esc(t.open_price)}</td><td class="r m">${esc(t.close_price)}</td><td class="r m" title="Opened ${esc(dtfFull.format(t.open))}">${dur(t.hold_s)}</td><td><span class="exit-tag">${esc(EXIT[t.exit] || t.exit)}</span></td><td>${esc(t.engine)} <span class="tag">${esc(t.tag)}</span></td><td class="r m">${t.costs ? m(t.costs, true) : '—'}</td><td class="r ${tone(t.net)}"><span class="net-bar-wrap"><span class="net-bar ${tone(t.net)}" style="width:${w}px"></span><b>${m(t.net, true)}</b></span></td><td class="r m">${m(base.bal(t.balance))}</td></tr>`;
+        const cTip = tradeCostTip(t, ccy, cm && cm.name, money);
+        return `<tr><td class="m">${when(t.close)}</td><td class="sym">${esc(t.symbol)}</td><td><span class="side-badge ${esc(t.side)}">${esc(t.side)}</span></td><td class="r m">${esc(t.lots)}</td><td class="r m">${esc(t.open_price)}</td><td class="r m">${esc(t.close_price)}</td><td class="r m" title="Opened ${esc(dtfFull.format(t.open))}">${dur(t.hold_s)}</td><td><span class="exit-tag">${esc(EXIT[t.exit] || t.exit)}</span></td><td>${esc(t.engine)} <span class="tag">${esc(t.tag)}</span></td><td class="r m ${t.costs < 0 ? 'loss' : t.costs > 0 ? 'gain' : 'dim'}" title="${esc(cTip)}">${t.costs ? m(t.costs, true) : '—'}</td><td class="r ${tone(t.net)}"><span class="net-bar-wrap"><span class="net-bar ${tone(t.net)}" style="width:${w}px"></span><b>${m(t.net, true)}</b></span></td><td class="r m">${m(base.bal(t.balance))}</td></tr>`;
       }).join('')}</tbody></table></div>`
     + `<div class="m-trades">${shown.map((t) => `<article class="m-trade">
         <div class="m-tr-top"><div class="m-tr-id"><span class="m-tr-sym">${esc(t.symbol)}</span><span class="side-badge ${esc(t.side)}">${esc(t.side)}</span><span class="exit-tag">${esc(EXIT[t.exit] || t.exit)}</span></div><div class="m-tr-net ${tone(t.net)}">${m(t.net, true)}</div></div>
-        <div class="m-tr-meta"><span>${esc(t.engine)} <span class="tag">${esc(t.tag)}</span></span><span>Bal ${m(base.bal(t.balance))}</span></div>
+        <div class="m-tr-meta"><span>${esc(t.engine)} <span class="tag">${esc(t.tag)}</span></span>${t.costs ? `<span class="${t.costs < 0 ? 'loss' : ''}">Costs ${m(t.costs, true)}</span>` : ''}<span>Bal ${m(base.bal(t.balance))}</span></div>
         <div class="m-tr-sub"><span>${esc(t.lots)} lots</span><span>${esc(t.open_price)} → ${esc(t.close_price)}</span><span>${dur(t.hold_s)}</span><span>${esc(dtf.format(t.close))}</span></div>
       </article>`).join('')}</div>`
-    + `<div class="tbl-foot"><span>Showing <b>${shown.length}</b> of <b>${filt.length}</b> · Filtered net <b class="${tone(filtSum)}">${m(filtSum, true)}</b></span>${filt.length > 25 ? `<button class="show-more" type="button" data-trade-more>${st.limit > 25 ? 'Show fewer' : `Show all ${filt.length}`}</button>` : ''}</div>`);
+    + `<div class="tbl-foot"><span>Showing <b>${shown.length}</b> of <b>${filt.length}</b> · Filtered net <b class="${tone(filtSum)}">${m(filtSum, true)}</b>${filtCosts ? ` · Costs <b class="${filtCosts < 0 ? 'loss' : ''}">${m(filtCosts, true)}</b>` : ''}</span>${filt.length > 25 ? `<button class="show-more" type="button" data-trade-more>${st.limit > 25 ? 'Show fewer' : `Show all ${filt.length}`}</button>` : ''}</div>`);
 
   /* versions & notes (compact, clamped until expanded) */
   $('ver-sec').hidden = !entries.length && !prev;
