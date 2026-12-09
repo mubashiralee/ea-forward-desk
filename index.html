@@ -342,6 +342,15 @@ main > *, section > *, .two > * { min-width: 0; }
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
   font-size: 12px; color: var(--fg-3);
 }
+.sum-top .incl-tag {
+  color: var(--fg-2); font-weight: 500;
+}
+.sum-alt {
+  margin-top: 5px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums lining-nums;
+}
+.sum-alt b { color: var(--fg-2); font-weight: 500; font-family: var(--mono); font-size: 11.5px; }
+.sum-alt .alt-pct { font-family: var(--mono); font-size: 11.5px; color: var(--fg-3); }
 .crumb {
   display: inline-flex; align-items: center; gap: 4px;
   color: var(--fg-2); text-decoration: none; font-weight: 500;
@@ -1518,6 +1527,10 @@ function viewSnapshot(rawSnap, requested) {
     accounts: rawSnap.accounts.map((a) => (!a.error && bv.accounts && bv.accounts[a.id] ? { ...a, ...bv.accounts[a.id] } : a)),
   };
 }
+function grossSummary(net, totalCosts, base) {
+  const gross = Math.round(((net || 0) - (totalCosts || 0)) * 100) / 100;
+  return { gross, pct: base > 0 ? gross / base * 100 : null };
+}
 function costRateText(cm, moneyFn) {
   if (!cm || cm.per_side_per_lot == null || cm.round_turn_per_lot == null) return '';
   return `${moneyFn(cm.per_side_per_lot, cm.currency, false)}/side (${moneyFn(cm.round_turn_per_lot, cm.currency, false)}/lot RT)`;
@@ -2296,6 +2309,16 @@ function renderOverview() {
   const cm = rawSnap && rawSnap.cost_model;
   const cmLbl = (cm && cm.short_name) || 'Pepperstone Raw';
   const razorTot = rawSnap && rawSnap.report && rawSnap.report.totals ? rawSnap.report.totals : T;
+  const gross = grossSummary(T.net, T.total_costs, tm.base);
+  const razorRetPct = tm.base > 0 ? razorTot.net / tm.base * 100 : null;
+  const inclTop = mode === 'razor'
+    ? ' · <span class="incl-tag">Inclusive of broker costs</span>'
+    : mode === 'broker'
+    ? ' · <span class="incl-tag">Broker feed (excl. Razor comm)</span>'
+    : ' · <span class="incl-tag">Inclusive of broker costs</span>';
+  const altLine = mode === 'broker'
+    ? `<div class="sum-alt"><span>Incl. broker costs (${esc(cmLbl)}): <b>${money(razorTot.net, R, true)}</b>${razorRetPct != null ? ` <span class="alt-pct">(${pct(razorRetPct)})</span>` : ''}</span><span>Excl. all broker costs: <b>${money(gross.gross, R, true)}</b>${gross.pct != null ? ` <span class="alt-pct">(${pct(gross.pct)})</span>` : ''}</span></div>`
+    : `<div class="sum-alt" title="Gross closed-trade P&amp;L before ${esc(cmLbl)} commission and terminal swaps/fees"><span>Excl. broker costs: <b>${money(gross.gross, R, true)}</b>${gross.pct != null ? ` <span class="alt-pct">(${pct(gross.pct)})</span>` : ''}</span></div>`;
   const costNote = mode === 'razor'
     ? `<span class="cost-pill" title="${esc(cm.name)} MT5 costs applied on FX &amp; gold (£2.25/side GBP · $3.50/side USD) plus broker swaps. Closed Razor comm ${esc(money(T.model_commission, R, true))}${T.open_model_commission ? ` · Open est. ${esc(money(T.open_model_commission, R, true))}` : ''}${T.broker_costs ? ` · Swaps/fees ${esc(money(T.broker_costs, R, true))}` : ''}">${esc(cmLbl)} · <b class="mono">${money(T.total_costs, R, true)}</b> closed${T.open_model_commission ? ` · ${money(T.open_model_commission, R, true)} open` : ''}</span>`
     : mode === 'broker'
@@ -2305,8 +2328,9 @@ function renderOverview() {
   const n = inTotal.length, cutoff = esc(snap.cutoff_label);
   const winRatio = trades ? wins / trades * 100 : 0;
   put('sum', `<div>
-      <div class="sum-top"><span>Net P&amp;L · ${n === snap.accounts.length ? pl(n, 'account', 'accounts') : `${n} of ${snap.accounts.length} accounts`} · since ${cutoff}</span></div>
+      <div class="sum-top"><span>Net P&amp;L · ${n === snap.accounts.length ? pl(n, 'account', 'accounts') : `${n} of ${snap.accounts.length} accounts`} · since ${cutoff}${inclTop}</span></div>
       <div class="sum-v"><span class="big ${tone(T.net)}">${money(T.net, R, true)}</span>${tm.returnPct != null ? `<span class="delta-pill ${tone(tm.returnPct)}">${pct(tm.returnPct)}</span>` : ''}</div>
+      ${altLine}
       <div class="sum-sub"><span>Base <b>${money(tm.base, R)}</b> (2,000 / account)</span>${costNote}</div>
     </div>
     <dl class="sum-stats">
@@ -2546,6 +2570,16 @@ function renderAccount(a, i) {
   const onEng = a.ea.engines.filter((e) => e.enabled), offEng = a.ea.engines.filter((e) => !e.enabled);
   const entries = logFor(snap.log, a.id), vers = a.ea.versions || [], prev = vers.length > 1 ? vers[vers.length - 2] : null;
   const wr = s.win_rate != null ? s.win_rate : 0;
+  const acGross = grossSummary(s.net, totalClosedCosts, base.base);
+  const rawAcct = rawSnap && rawSnap.accounts ? rawSnap.accounts.find((x) => x.id === a.id) : null;
+  const acRazorNet = rawAcct && rawAcct.stats ? rawAcct.stats.net : s.net;
+  const acRazorPct = base.base > 0 ? acRazorNet / base.base * 100 : null;
+  const acInclTag = mode === 'broker'
+    ? '<span class="incl-tag">· Broker feed (excl. Razor comm)</span>'
+    : '<span class="incl-tag">· Inclusive of broker costs</span>';
+  const acAltLine = mode === 'broker' && cm && cm.applied
+    ? `<div class="sum-alt"><span>Incl. broker costs (${esc(cmLbl)}): <b>${m(acRazorNet, true)}</b>${acRazorPct != null ? ` <span class="alt-pct">(${pct(acRazorPct)})</span>` : ''}</span><span>Excl. all broker costs: <b>${m(acGross.gross, true)}</b>${acGross.pct != null ? ` <span class="alt-pct">(${pct(acGross.pct)})</span>` : ''}</span></div>`
+    : `<div class="sum-alt" title="Gross closed-trade P&amp;L before ${esc(cmLbl)} commission and terminal swaps/fees"><span>Excl. broker costs: <b>${m(acGross.gross, true)}</b>${acGross.pct != null ? ` <span class="alt-pct">(${pct(acGross.pct)})</span>` : ''}</span></div>`;
   const acCostChip = mode === 'razor' && cm && cm.applied
     ? `<span class="cost-pill" title="${esc(acctCostTip(a, mode, money))}">${esc(cmLbl)} · <b class="mono">${m(cm.closed_commission, true)}</b>${cm.open_commission ? ` · ${m(cm.open_commission, true)} open` : ''}</span>`
     : mode === 'broker' && cm && cm.applied
@@ -2559,6 +2593,7 @@ function renderAccount(a, i) {
         <span class="mono">••${esc(a.login_tail)}</span>
         <span class="state" data-state="${esc(a.id)}"></span>
         <span>${esc(a.terminal)} · ${esc(a.ea.chart)} · 1:${a.leverage}</span>
+        ${acInclTag}
       </div>
       <div class="sum-title-row">
         <h1>${esc(a.title)}</h1>
@@ -2568,6 +2603,7 @@ function renderAccount(a, i) {
         <span class="big ${tone(s.net)}">${m(s.net, true)}</span>
         ${base.returnPct != null ? `<span class="delta-pill ${tone(base.returnPct)}">${pct(base.returnPct)}</span>` : ''}
       </div>
+      ${acAltLine}
       <div class="sum-sub">
         <span>Base <b>${m(base.base)}</b></span>
         <span>Balance <b>${m(base.bal(a.balance))}</b></span>
