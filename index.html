@@ -1291,6 +1291,12 @@ const P = (v, signed = true, digits = 2) => `<span class="nw">${pct(v, signed, d
 /* <basis-math> */
 /* "Same pounds, new base": profit and loss stay as traded; the account is read as if it had started on the balance
    the owner chose, so every balance and equity reading moves by the same amount and only the percentages change. */
+const FIXED_BASE = 2000;
+function chosenFor(a) {
+  if (a && a.fixed_base === false) return null;
+  if (a && typeof a.fixed_base === 'number' && Number.isFinite(a.fixed_base) && a.fixed_base > 0) return a.fixed_base;
+  return FIXED_BASE;
+}
 function parseAmount(text) {
   const t = String(text ?? '').trim().replace(/^(US\$|[£$€])\s*/, '').replace(/,/g, '');
   if (!/^\d{1,9}(\.\d{1,2})?$/.test(t)) return null;
@@ -1718,10 +1724,8 @@ $('login').addEventListener('submit', async (ev) => {
 function start() { $('gate').hidden = true; $('app').hidden = false; tickConn(); poll(); }
 
 /* ------------------------------------------------------------------ fixed measurement balance */
-const FIXED_BASE = 2000;
-const chosenFor = () => FIXED_BASE;
-const chosenMap = () => Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, FIXED_BASE]));
-const bz = (a) => measure(a, FIXED_BASE);
+const chosenMap = () => Object.fromEntries(snap.accounts.filter((a) => !a.error).map((a) => [a.id, chosenFor(a)]));
+const bz = (a) => measure(a, chosenFor(a));
 
 /* ---- shortcuts modal (instant on keyboard, crisp ease-out on click) */
 let modalReturnFocus = null;
@@ -1890,7 +1894,11 @@ function render() {
     if (active) active.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }
 
-  put('foot-a', `Reporting starts ${esc(snap.cutoff_label)} (00:00 broker time). Local timezone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}. Terminals publish every 10 seconds.${Object.entries(snap.report.rates).map(([c, r]) => ` Overview totals are in ${esc(snap.report.currency)}; ${esc(snap.accounts.filter((a) => a.currency === c).map((a) => a.title).join(', '))} (${esc(c)}) converts at 1 ${esc(snap.report.currency)} = ${Number(r).toFixed(4)} ${esc(c)} while its account page stays in ${esc(c)}.`).join('')}${snap.report.unconverted.length ? ` Unconverted: ${esc(snap.accounts.filter((a) => snap.report.unconverted.includes(a.id)).map((a) => a.title).join(', '))}.` : ''} All percentages use a fixed 2,000 base per account (in account currency), with P&L as traded.`);
+  const unbased = snap.accounts.filter((a) => !a.error && chosenFor(a) !== FIXED_BASE);
+  const baseFoot = unbased.length
+    ? ` Percentages use a fixed 2,000 base per account (in account currency) except ${esc(unbased.map((a) => `${a.title} (${money(bz(a).base, a.currency)})`).join(', '))}, with P&L as traded.`
+    : ' All percentages use a fixed 2,000 base per account (in account currency), with P&L as traded.';
+  put('foot-a', `Reporting starts ${esc(snap.cutoff_label)} (00:00 broker time). Local timezone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}. Terminals publish every 10 seconds.${Object.entries(snap.report.rates).map(([c, r]) => ` Overview totals are in ${esc(snap.report.currency)}; ${esc(snap.accounts.filter((a) => a.currency === c).map((a) => a.title).join(', '))} (${esc(c)}) converts at 1 ${esc(snap.report.currency)} = ${Number(r).toFixed(4)} ${esc(c)} while its account page stays in ${esc(c)}.`).join('')}${snap.report.unconverted.length ? ` Unconverted: ${esc(snap.accounts.filter((a) => snap.report.unconverted.includes(a.id)).map((a) => a.title).join(', '))}.` : ''}${baseFoot}`);
   const fc = $('foot-cost');
   if (fc) {
     fc.hidden = mode === 'none';
@@ -2327,11 +2335,17 @@ function renderOverview() {
 
   const n = inTotal.length, cutoff = esc(snap.cutoff_label);
   const winRatio = trades ? wins / trades * 100 : 0;
+  const baseExceptions = inTotal.filter((a) => chosenFor(a) !== FIXED_BASE);
+  const baseLabel = !baseExceptions.length
+    ? '(2,000 / account)'
+    : baseExceptions.length === inTotal.length
+    ? '(per-account base)'
+    : `(2,000 / account; ${baseExceptions.map((a) => `${esc(a.title)} ${money(bz(a).base, a.currency)}`).join(', ')})`;
   put('sum', `<div>
       <div class="sum-top"><span>Net P&amp;L · ${n === snap.accounts.length ? pl(n, 'account', 'accounts') : `${n} of ${snap.accounts.length} accounts`} · since ${cutoff}${inclTop}</span></div>
       <div class="sum-v"><span class="big ${tone(T.net)}">${money(T.net, R, true)}</span>${tm.returnPct != null ? `<span class="delta-pill ${tone(tm.returnPct)}">${pct(tm.returnPct)}</span>` : ''}</div>
       ${altLine}
-      <div class="sum-sub"><span>Base <b>${money(tm.base, R)}</b> (2,000 / account)</span>${costNote}</div>
+      <div class="sum-sub"><span>Base <b>${money(tm.base, R)}</b> ${baseLabel}</span>${costNote}</div>
     </div>
     <dl class="sum-stats">
       <div><dt>Live equity</dt><dd>${money(tm.equity, R)}</dd><dd class="s ${tone(liveEqPct)}">${liveEqPct != null ? `${pct(liveEqPct)} incl. open` : '—'}</dd></div>
